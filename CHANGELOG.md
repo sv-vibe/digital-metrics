@@ -1,11 +1,17 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
+in `docs/changelog-history.md`.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## Unreleased
 
-## [Unreleased]
+### Bug Fixes
+
+- preserve valid class-aware box assignments (`8136eca`)
+
+- count unmatched detections in YOLO confusion matrix (`c2cdca3`)
+
+- accumulate auto predictions across splits (`15e223d`)
 
 ## [0.5.3] — 2026-08-24
 
