@@ -107,10 +107,9 @@ uv run pytest --cov=src/digital_metrics tests/
 
 After a pull request merges into `main`, or after any other push to `main`, GitHub Actions reads
 the Conventional Commits and updates the package version, the root entry in `uv.lock` and the
-changelog when a bump is due. It pushes the release commit and its annotated `vX.Y.Z` tag together.
+changelog when a bump is due. It pushes the release commit and its annotated `vX.Y.Z` tag.
 
 The release job then starts a second workflow that uploads the new tag to PyPI with Trusted
 Publishing; no PyPI token is stored.
 
-See the [release guide](docs/local-release.md) for bump rules, local rehearsal and recovery of a
-failed upload.
+See [DOCS.md](DOCS.md#operations) for bump rules, rehearsal and recovery of a failed upload.
