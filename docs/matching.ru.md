@@ -50,4 +50,3 @@ ev = Evaluation(preds_df, split_df, matching_strategy="hungarian")
 сопоставление предсказанных и эталонных рамок.
 
 Все три стратегии поддерживаются и в расчёте mAP.
-

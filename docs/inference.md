@@ -44,4 +44,3 @@ ev(split="val")                                    # evaluate as usual
 
 Requires the `ultralytics` extra (imported lazily; the core install stays
 torch-free).
-

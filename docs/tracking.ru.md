@@ -56,4 +56,3 @@ ClearMLTracker(
 - `summarize_metrics(metrics) -> (df_по_классам, means)` — используемый им
   `torch`/ClearML-независимый помощник (таблица по классам + nan-безопасные средние);
   он публичен и вызывается на любом `dict[str, Metrics]` отдельно.
-
