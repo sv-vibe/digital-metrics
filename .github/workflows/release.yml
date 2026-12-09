@@ -47,11 +47,8 @@ jobs:
           version: '0.11.32'
           python-version: '3.12'
           enable-cache: false
-      - name: Configure release identity
+      # Writes the version, uv.lock and CHANGELOG.md, commits, tags and pushes both.
+      # It does nothing when no commit since the last tag calls for a version.
+      - name: Release with Python Semantic Release
         if: steps.tip.outputs.released == 'false'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Generate changelog and publish version commit and tag
-        if: steps.tip.outputs.released == 'false'
-        run: uv run --isolated --no-project --python 3.12 --with 'python-semantic-release==10.7.0' python scripts/publish_release.py
+        run: uv run --isolated --no-project --python 3.12 --with 'python-semantic-release==10.7.0' semantic-release version --no-vcs-release

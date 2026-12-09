@@ -126,7 +126,14 @@ tag_format = "v{version}"
 allow_zero_version = true
 major_on_zero = false
 commit_message = "chore(release): {version}"
+commit_author = "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 no_git_verify = false
+# Runs after the version is written to pyproject.toml and before the release commit:
+# the root package version in uv.lock follows it. The wheel is built by pypi.yml.
+build_command = """
+    uv lock --upgrade-package "$PACKAGE_NAME"
+    git add uv.lock
+"""
 
 [tool.semantic_release.branches.main]
 match = "^main$"
