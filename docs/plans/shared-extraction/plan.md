@@ -1,5 +1,7 @@
 # Shared computation extraction
 
+> Superseded plan. The checklist below records the original extraction work. Its successors are the [current decisions](../../adr/README.md) · [replacement plan](../current-state.md).
+
 ## Architecture
 
 The [architecture record](architecture.json) defines library computation and artifact ownership. All APIs are additive. Evaluation orchestration, backend behavior and existing public constructors are preserved. The parent owns consumer adapters and policy; this bounded work owns only this library checkout.

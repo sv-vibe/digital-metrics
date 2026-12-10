@@ -112,7 +112,7 @@ filenames and CI plots, and retains its existing save flags. The old
 `plot_confidence_intervals` retains `plt.show()` when no save path is supplied and
 its existing saved-figure behavior. Both paths share only table/figure construction.
 
-See the [extraction plan](plans/shared-extraction/plan.md) and
+See the [current decisions](adr/README.md), [maintenance plan](plans/current-state.md) and
 [dated validation evidence](plans/shared-extraction/evidence-2026-10-12.md).
 
 ## Preparing frames and projecting source evidence

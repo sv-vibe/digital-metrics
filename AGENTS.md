@@ -59,8 +59,8 @@ uv build                                                        # wheel/sdist (r
 - `types.py`, `ci.py`, `validation.py` are the shared foundation (`types` depends on `ci`).
   `evaluation.py` orchestrates IO and dispatch; `calibration.py` selects thresholds; `engines/`
   (`NativeEngine`, `BackendEngine`) score.
-- Library boundary (enforced by `tests/test_shared_architecture.py`; plan record in
-  `docs/plans/shared-extraction/architecture.json`): `__init__.py`, `fixed.py`, `comparison.py`,
+- Library boundary (enforced by `tests/test_shared_architecture.py`; current rationale in
+  [the architecture decisions](docs/adr/README.md)): `__init__.py`, `fixed.py`, `comparison.py`,
   `scoring/ap.py`, `scoring/__init__.py`, `reporting/dashboard.py`, `reporting/__init__.py` must
   not import `clearml_yolo`, `hydra` or `clearml`.
 - The ClearML tracking layer sits on top of a finished `Evaluation`; core evaluation code never
