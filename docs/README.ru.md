@@ -27,3 +27,5 @@
 | [Определения метрик](metrics-definitions.ru.md) | IoU / TP / FP / FN, mAP, методы интегрирования AP, отличия от YOLO |
 | [Почему P/R/F1 расходится с mAP](why_prf1_differs.md) | Рабочая точка против огибающей COCO, с графиками (на английском) |
 | [Changelog](../CHANGELOG.md) | История релизов |
+
+[Архитектурные решения](adr/README.md) и [план сопровождения и проверки](plans/current-state.md).

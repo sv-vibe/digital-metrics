@@ -1,0 +1,7 @@
+# Separate the operating point from ranked average precision
+
+A confidence threshold answers which detections to retain, while average precision (AP) asks how detections rank over many thresholds. Evaluation validates frames before filtering, optionally restores transliterated labels, deduplicates truth and suppresses predictions, then scores the selected operating point and computes AP on the full ranking. This preserves false positives on empty images and keeps a class without scoped ground truth out of mean AP.
+
+Native precision, recall, F1 and confusion counts share one match assignment at the chosen IoU. Greedy, IoU-prioritized and Hungarian assignment and the two AP integration methods are explicit choices. Calibration selects realizable per-class or global thresholds at confidence tie boundaries on the chosen calibration population. Supplying a separate validation split permits held-out scoring. The lower-level matcher and AP functions keep their historical defaults separately from the Evaluation facade. Wilson intervals depend on observed counts. Optional Cohen’s kappa and the error audit use the evaluation population.
+
+[Evaluation](../../src/digital_metrics/evaluation.py) · [Calibration](../../src/digital_metrics/calibration.py) · [Suppression](../../src/digital_metrics/preprocess/nms.py) · [Label restoration](../../src/digital_metrics/translit.py) · [Assignment tests](../../tests/test_matching.py) · [AP tests](../../tests/test_ap.py) · [Interval tests](../../tests/test_ci.py)

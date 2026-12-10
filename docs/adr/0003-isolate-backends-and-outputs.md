@@ -1,0 +1,7 @@
+# Keep inference, external scorers and tracking optional
+
+Frame evaluation must run on a machine without a detector runtime or experiment service. The flat Python API dispatches to a native or external engine, and loads the Ultralytics, TorchMetrics and ClearML integrations at their boundaries. External engines retain their own AP and matching semantics. An explicit operating point can carry observed counts and intervals. A reconstructed summary records their unavailability.
+
+A caller can generate predictions from weights or supply its own frame. Rendering consumes finished metrics and produces Excel dashboards, a confusion matrix and confidence-interval plots. Evaluation also exposes ranked class confusions and per-image error audit frames. The explicit renderer returns the actual destinations and figures, while the legacy dashboard interface retains its return shape and save/display behavior. ClearML tracking consumes a completed evaluation and can mirror its metrics and artifacts without coupling scoring to a task.
+
+[API exports](../../src/digital_metrics/__init__.py) · [Engine dispatch](../../src/digital_metrics/engines/backend.py) · [Inference](../../src/digital_metrics/inference/yolo_predict.py) · [Dashboard and plots](../../src/digital_metrics/reporting/dashboard.py) · [Tracking](../../src/digital_metrics/tracking/clearml_tracker.py) · [Backend operating-point tests](../../tests/test_backend_operating_oracles.py) · [Tracking tests](../../tests/test_clearml_tracker.py)

@@ -1,5 +1,7 @@
 # Detection metrics review remediation — 2026-10-04
 
+> Historical record. The following work and verification belong to the dated extraction or review. For current guidance see [current decisions](adr/README.md) · [replacement plan](plans/current-state.md).
+
 This ledger records the 35 historical review findings and the contracts selected
 for their remediation. Historical proof files remain local; this published ledger
 and permanent tests are self-contained. The imported unfinished candidate failed
