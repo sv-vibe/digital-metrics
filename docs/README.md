@@ -27,3 +27,5 @@ Full documentation for [`digital-metrics`](../README.md).
 | [Metric definitions](metrics-definitions.md) | IoU / TP / FP / FN, mAP, AP integration methods, what does not match YOLO |
 | [Why P/R/F1 differs from mAP](why_prf1_differs.md) | Operating point vs. COCO envelope, with plots |
 | [Changelog](../CHANGELOG.md) | Release history |
+
+[Architecture decisions](adr/README.md) · [Maintenance and verification plan](plans/current-state.md)
