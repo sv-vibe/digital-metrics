@@ -1,4 +1,6 @@
 {
+  "record_status": "historical extraction snapshot",
+  "superseded_by": ["../../adr/README.md", "../current-state.md"],
   "schema_version": 1,
   "task": "shared-extraction",
   "scope": [
