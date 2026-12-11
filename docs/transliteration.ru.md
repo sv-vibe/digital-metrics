@@ -43,4 +43,3 @@ transliterate("Грязь на основе")                 # 'Gryaz na osnove
 transliterate("Грязь на основе", "icao")         # 'Griaz na osnove'
 restore_labels(["Gryaz_na_osnove"], gt_labels)   # {'Gryaz_na_osnove': 'Грязь на основе'}
 ```
-

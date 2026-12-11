@@ -31,13 +31,16 @@ from .validation import (
 
 
 def _read_evaluation_csv(path: str) -> pd.DataFrame:
-    # Preserve literal identities while letting pandas infer numeric columns normally.
-    def identifier(value: str) -> str | None:
-        return value or None
-
-    return pd.read_csv(
-        path, converters=dict.fromkeys(("image_name", "instance_label", "image_path", "split"), identifier)
-    )
+    identifiers = ("image_name", "instance_label", "image_path", "split")
+    frame = pd.read_csv(path, dtype=dict.fromkeys(identifiers, str))
+    # Pandas treats literal identifiers such as "NA" and "NULL" as missing.
+    # Re-read only ambiguous columns, keeping normal numeric inference elsewhere.
+    ambiguous = [name for name in identifiers if name in frame and frame[name].hasnans]
+    if ambiguous:
+        frame[ambiguous] = pd.read_csv(path, usecols=ambiguous, dtype=str, keep_default_na=False, na_values=[""])[
+            ambiguous
+        ]
+    return frame
 
 
 def _local_weights_version(weights: str) -> tuple[int, int, int, int, int] | None:

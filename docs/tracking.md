@@ -54,4 +54,3 @@ ClearMLTracker(
 - `summarize_metrics(metrics) -> (per_class_df, means)` is the `torch`/ClearML-free
   helper it uses to build the per-class table and nan-aware means; it is public and
   callable on any `dict[str, Metrics]` on its own.
-

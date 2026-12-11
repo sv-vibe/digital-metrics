@@ -130,4 +130,3 @@ coco = ev.compute_metrics_torchmetrics(split="test")
   prediction convention. `"torchmetrics"` has no confusion matrix, so `ev.cm` is
   `None` and `get_dashboards` skips that sheet. The standalone
   `compute_ultralytics_confusion_matrix(gt_df, preds_df)` is also public.
-

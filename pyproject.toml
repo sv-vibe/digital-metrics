@@ -91,6 +91,9 @@ line-length = 120
 target-version = "py312"
 # Vendored Claude skill/plugin dirs (local artifacts, not project source).
 extend-exclude = [".agents", "agent", ".claude"]
+# Match the Python and stub files checked by the scoped formatting hooks.
+[tool.ruff.format]
+exclude = ["*.md", "*.mdx"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "FBT", "TID251"]
@@ -120,7 +123,6 @@ dev = [
     "pandas-stubs>=3.0.3.260530",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
-    "prek==0.6.0",
     "python-semantic-release>=10.5,<11",
     "ruff>=0.15.16",
 ]
@@ -132,7 +134,14 @@ tag_format = "v{version}"
 allow_zero_version = true
 major_on_zero = false
 commit_message = "chore(release): {version}"
+commit_author = "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 no_git_verify = false
+# Runs after the version is written to pyproject.toml and before the release commit:
+# the root package version in uv.lock follows it. The wheel is built by pypi.yml.
+build_command = """
+    uv lock --upgrade-package "$PACKAGE_NAME"
+    git add uv.lock
+"""
 
 [tool.semantic_release.branches.main]
 match = "^main$"

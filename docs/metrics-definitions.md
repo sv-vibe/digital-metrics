@@ -64,4 +64,3 @@ which runs once at a single IoU threshold with optional confidence filtering and
 label-aware TP classification. YOLO does not expose per-threshold P/R/F1 in the
 same way. These metrics are intentionally custom. Do not try to make them
 numerically match YOLO's console output.
-
