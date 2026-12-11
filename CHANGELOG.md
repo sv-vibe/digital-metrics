@@ -3,6 +3,188 @@
 Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
 in `docs/changelog-history.md`.
 
+## v0.12.2 (2026-12-11)
+
+### Bug Fixes
+
+- align validator results and invalidate stale prediction caches (`dfa4ce1`)
+
+- **evaluation**: preserve scoped evidence, inference settings and validator semantics (`dfa4ce1`)
+
+- **inference**: invalidate cached predictions when local weights change (`dfa4ce1`)
+
+
+### Chores
+
+- **deps**: bump the actions group across 1 directory with 2 updates
+
+  Bumps the actions group with 2 updates in the / directory: [actions/checkout](https://github.com/actions/checkout) and [astral-sh/setup-uv](https://github.com/astral-sh/setup-uv).
+
+  Updates `actions/checkout` from 4.4.0 to 7.0.1
+- [Release notes](https://github.com/actions/checkout/releases)
+- [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/actions/checkout/compare/11d5960a326750d5838078e36cf38b85af677262...3d3c42e5aac5ba805825da76410c181273ba90b1)
+
+  Updates `astral-sh/setup-uv` from 10.4.0 to 10.4.2
+- [Release notes](https://github.com/astral-sh/setup-uv/releases)
+- [Commits](https://github.com/astral-sh/setup-uv/compare/1db35dd8eee11c5894872e0b383ae6c406cf738d...36300bab3f61b84e19f32b6bd26b7897f3c7e951)
+
+  ---
+updated-dependencies:
+- dependency-name: actions/checkout dependency-version: 7.0.1
+
+  dependency-type: direct:production
+
+  update-type: version-update:semver-major
+
+  dependency-group: actions
+
+  - dependency-name: astral-sh/setup-uv dependency-version: 10.4.2
+
+  update-type: version-update:semver-patch
+
+  dependency-group: actions ...
+
+  Signed-off-by: dependabot[bot] <support@github.com>
+
+  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`c8046a8`)
+
+- **deps**: bump the python group across 1 directory with 16 updates
+
+  Bumps the python group with 16 updates in the / directory:
+
+  | Package | From | To | | --- | --- | --- | | [pandas](https://github.com/pandas-dev/pandas) | `3.0.3` | `3.1.2` | | [numpy](https://github.com/numpy/numpy) | `2.4.6` | `2.5.5` | | [scipy](https://github.com/scipy/scipy) | `1.17.1` | `1.18.1` | | [scikit-learn](https://github.com/scikit-learn/scikit-learn) | `1.9.0` | `1.9.1` | | [pydantic](https://github.com/pydantic/pydantic) | `2.13.4` | `2.14.4` | | [loguru](https://github.com/Delgan/loguru) | `0.7.3` | `0.8.0` | | [matplotlib](https://github.com/matplotlib/matplotlib) | `3.10.9` | `3.11.2` | | [plotly](https://github.com/plotly/plotly.py) | `6.8.0` | `7.2.0` | | [tqdm](https://github.com/tqdm/tqdm) | `4.67.3` | `4.70.1` | | [ultralytics](https://github.com/ultralytics/ultralytics) | `8.4.70` | `8.4.225` | | [clearml](https://github.com/clearml/clearml) | `2.1.10` | `2.3.0` | | [mypy](https://github.com/python/mypy) | `2.1.0` | `2.4.1` | | [pandas-stubs](https://github.com/pandas-dev/pandas-stubs) | `3.0.3.260530` | `3.1.0.261029` | | [pytest](https://github.com/pytest-dev/pytest) | `9.0.3` | `9.2.0` | | [prek](https://github.com/j178/prek) | `0.5.10` | `0.6.0` | | [ruff](https://github.com/astral-sh/ruff) | `0.15.16` | `0.17.6` |
+
+  Updates `pandas` from 3.0.3 to 3.1.2
+- [Release notes](https://github.com/pandas-dev/pandas/releases)
+- [Commits](https://github.com/pandas-dev/pandas/compare/v3.0.3...v3.1.2)
+
+  Updates `numpy` from 2.4.6 to 2.5.5
+- [Release notes](https://github.com/numpy/numpy/releases)
+- [Changelog](https://github.com/numpy/numpy/blob/main/doc/RELEASE_WALKTHROUGH.rst)
+- [Commits](https://github.com/numpy/numpy/compare/v2.4.6...v2.5.5)
+
+  Updates `scipy` from 1.17.1 to 1.18.1
+- [Release notes](https://github.com/scipy/scipy/releases)
+- [Commits](https://github.com/scipy/scipy/compare/v1.17.1...v1.18.1)
+
+  Updates `scikit-learn` from 1.9.0 to 1.9.1
+- [Release notes](https://github.com/scikit-learn/scikit-learn/releases)
+- [Commits](https://github.com/scikit-learn/scikit-learn/compare/1.9.0...1.9.1)
+
+  Updates `pydantic` from 2.13.4 to 2.14.4
+- [Release notes](https://github.com/pydantic/pydantic/releases)
+- [Changelog](https://github.com/pydantic/pydantic/blob/main/HISTORY.md)
+- [Commits](https://github.com/pydantic/pydantic/compare/v2.13.4...v2.14.4)
+
+  Updates `loguru` from 0.7.3 to 0.8.0
+- [Release notes](https://github.com/Delgan/loguru/releases)
+- [Changelog](https://github.com/Delgan/loguru/blob/master/CHANGELOG.rst)
+- [Commits](https://github.com/Delgan/loguru/compare/0.7.3...0.8.0)
+
+  Updates `matplotlib` from 3.10.9 to 3.11.2
+- [Release notes](https://github.com/matplotlib/matplotlib/releases)
+- [Commits](https://github.com/matplotlib/matplotlib/compare/v3.10.9...v3.11.2)
+
+  Updates `plotly` from 6.8.0 to 7.2.0
+- [Release notes](https://github.com/plotly/plotly.py/releases)
+- [Changelog](https://github.com/plotly/plotly.py/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/plotly/plotly.py/compare/v6.8.0...v7.2.0)
+
+  Updates `tqdm` from 4.67.3 to 4.70.1
+- [Release notes](https://github.com/tqdm/tqdm/releases)
+- [Commits](https://github.com/tqdm/tqdm/compare/v4.67.3...v4.70.1)
+
+  Updates `ultralytics` from 8.4.70 to 8.4.225
+- [Release notes](https://github.com/ultralytics/ultralytics/releases)
+- [Commits](https://github.com/ultralytics/ultralytics/compare/v8.4.70...v8.4.225)
+
+  Updates `clearml` from 2.1.10 to 2.3.0
+- [Release notes](https://github.com/clearml/clearml/releases)
+- [Commits](https://github.com/clearml/clearml/compare/v2.1.10...v2.3.0)
+
+  Updates `mypy` from 2.1.0 to 2.4.1
+- [Changelog](https://github.com/python/mypy/blob/master/CHANGELOG.md)
+- [Commits](https://github.com/python/mypy/compare/v2.1.0...v2.4.1)
+
+  Updates `pandas-stubs` from 3.0.3.260530 to 3.1.0.261029
+- [Changelog](https://github.com/pandas-dev/pandas-stubs/blob/main/docs/release_procedure.md)
+- [Commits](https://github.com/pandas-dev/pandas-stubs/compare/v3.0.3.260530...v3.1.0.261029)
+
+  Updates `pytest` from 9.0.3 to 9.2.0
+- [Release notes](https://github.com/pytest-dev/pytest/releases)
+- [Changelog](https://github.com/pytest-dev/pytest/blob/main/CHANGELOG.rst)
+- [Commits](https://github.com/pytest-dev/pytest/compare/9.0.3...9.2.0)
+
+  Updates `prek` from 0.5.10 to 0.6.0
+- [Release notes](https://github.com/j178/prek/releases)
+- [Changelog](https://github.com/j178/prek/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/j178/prek/compare/v0.5.10...v0.6.0)
+
+  Updates `ruff` from 0.15.16 to 0.17.6
+- [Release notes](https://github.com/astral-sh/ruff/releases)
+- [Changelog](https://github.com/astral-sh/ruff/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/astral-sh/ruff/compare/0.15.16...0.17.6)
+
+  ---
+updated-dependencies:
+- dependency-name: clearml dependency-version: 2.3.0
+
+  dependency-type: direct:production
+
+  update-type: version-update:semver-minor
+
+  dependency-group: python
+
+  - dependency-name: loguru dependency-version: 0.8.0
+
+  - dependency-name: matplotlib dependency-version: 3.11.2
+
+  - dependency-name: mypy dependency-version: 2.4.1
+
+  dependency-type: direct:development
+
+  - dependency-name: numpy dependency-version: 2.5.5
+
+  - dependency-name: pandas dependency-version: 3.1.2
+
+  - dependency-name: pandas-stubs dependency-version: 3.1.0.261029
+
+  - dependency-name: plotly dependency-version: 7.2.0
+
+  update-type: version-update:semver-major
+
+  - dependency-name: prek dependency-version: 0.6.0
+
+  - dependency-name: pydantic dependency-version: 2.14.4
+
+  - dependency-name: pytest dependency-version: 9.2.0
+
+  - dependency-name: ruff dependency-version: 0.17.6
+
+  - dependency-name: scikit-learn dependency-version: 1.9.1
+
+  update-type: version-update:semver-patch
+
+  - dependency-name: scipy dependency-version: 1.18.1
+
+  - dependency-name: tqdm dependency-version: 4.70.1
+
+  - dependency-name: ultralytics dependency-version: 8.4.225
+
+  dependency-group: python ...
+
+  Signed-off-by: dependabot[bot] <support@github.com>
+
+  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`317c0cf`)
+
+- drop redundant CLAUDE.md stub (`1a2faa9`)
+
+
+### Documentation
+
+- record current feature decisions and supersede earlier plans (`d479b41`)
+
 ## v0.12.1 (2026-12-05)
 
 ### Bug Fixes
