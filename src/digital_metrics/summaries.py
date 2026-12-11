@@ -40,14 +40,14 @@ class MatchSummary:
 
 def _rates(counts: ClassCounts, beta: float) -> DetectionRates:
     tp, fp, fn = counts.tp, counts.fp, counts.fn
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
+    precision = tp / (tp + fp) if tp + fp else float("nan")
+    recall = tp / (tp + fn) if tp + fn else float("nan")
     fscore = (1 + beta**2) * precision * recall / max(beta**2 * precision + recall, 1e-6)
     return DetectionRates(precision, recall, fscore, tp + fn)
 
 
 def summarize_matches(matches: Iterable[PredictMatch], classes: Sequence[str], *, beta: float = 1.0) -> MatchSummary:
-    """Summarize selected detections; zero denominators on this surface produce zero."""
+    """Summarize selected detections; undefined rates are NaN and are excluded from averages."""
     tallies = {name: [0, 0, 0] for name in classes}
     for match in matches:
         status = match.type
@@ -60,13 +60,12 @@ def summarize_matches(matches: Iterable[PredictMatch], classes: Sequence[str], *
     micro = _rates(total, beta)
 
     def average(weights: list[int]) -> DetectionRates:
-        denominator = sum(weights)
         rows = list(by_class.values())
 
         def mean(values: Iterable[float]) -> float:
-            return (
-                sum(value * w for value, w in zip(values, weights, strict=True)) / denominator if denominator else 0.0
-            )
+            available = [(value, weight) for value, weight in zip(values, weights, strict=True) if not isnan(value)]
+            denominator = sum(weight for _, weight in available)
+            return sum(value * weight for value, weight in available) / denominator if denominator else float("nan")
 
         return DetectionRates(
             mean(row.precision for row in rows),

@@ -36,7 +36,9 @@ dependencies = [
 # External metric backends behind digital_metrics.compute_detection_metrics. Both are
 # heavy (pull in torch) so they are kept out of the core install.
 # YOLO-comparable P/R/F1/AP via Ultralytics' own ap_per_class.
-ultralytics = ["ultralytics>=8.3"]
+ultralytics = [
+    "ultralytics>=8.4.70",
+]
 # General COCO mAP via torchmetrics' MeanAveragePrecision (also needs
 # torchvision + pycocotools, supplied by the [detection] extra).
 torchmetrics = ["torchmetrics[detection]>=1.3.1"]

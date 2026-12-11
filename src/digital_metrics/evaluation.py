@@ -30,6 +30,26 @@ from .validation import (
 )
 
 
+def _read_evaluation_csv(path: str) -> pd.DataFrame:
+    # Preserve literal identities while letting pandas infer numeric columns normally.
+    def identifier(value: str) -> str | None:
+        return value or None
+
+    return pd.read_csv(
+        path, converters=dict.fromkeys(("image_name", "instance_label", "image_path", "split"), identifier)
+    )
+
+
+def _local_weights_version(weights: str) -> tuple[int, int, int, int, int] | None:
+    if "://" in str(weights):
+        return None
+    try:
+        version = Path(weights).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return version.st_dev, version.st_ino, version.st_size, version.st_mtime_ns, version.st_ctime_ns
+
+
 class Evaluation:
     """Orchestrator for object-detection evaluation metrics."""
 
@@ -143,9 +163,9 @@ class Evaluation:
         self.suffix = "default"
 
         if isinstance(preds_df, str):
-            preds_df = pd.read_csv(preds_df)
+            preds_df = _read_evaluation_csv(preds_df)
         if isinstance(split_df, str):
-            split_df = pd.read_csv(split_df)
+            split_df = _read_evaluation_csv(split_df)
 
         # A grouped config, when provided, supplies its whole group and takes
         # precedence over the corresponding flat kwargs (which set the defaults).
@@ -172,6 +192,7 @@ class Evaluation:
         # ``None`` means caller-provided predictions are authoritative.  For the
         # weights flow, keep the exact source paths already inferred so later
         # split-scoped calls can fill only the missing part of the dataset.
+        self._prediction_settings: dict[str, Any] | None = None
         self._predicted_image_paths: set[str] | None = None if self._has_predictions else set()
         if not self._has_predictions and inference.weights_path is not None:
             logger.info(
@@ -368,6 +389,17 @@ class Evaluation:
         **model_kwargs: Any,
     ) -> pd.DataFrame:
         """Infer ``image_paths`` and store them, optionally extending prior results."""
+        settings = dict(
+            conf=conf, iou=iou, imgsz=imgsz, batch=batch, device=device, image_name=image_name, **model_kwargs
+        )
+        version = _local_weights_version(weights)
+        provenance = {"weights": weights, "version": version, "settings": settings}
+        if append and self._prediction_settings != provenance:
+            append = False
+        if append and self._predicted_image_paths is not None:
+            image_paths = [path for path in image_paths if path not in self._predicted_image_paths]
+            if not image_paths:
+                return self.preds_df
         id_by_source: dict[str, str] = {}
         if "image_path" in self.split_df:
             names_by_path = self.split_df.groupby("image_path", sort=False)["image_name"].unique().to_dict()
@@ -383,17 +415,12 @@ class Evaluation:
                 if key in id_by_source and id_by_source[key] != values[0]:
                     raise ValueError(f"Inference image_name normalization collision for {key!r}.")
                 id_by_source[key] = str(values[0])
-        preds = predict_on_images(
-            weights,
-            image_paths,
-            conf=conf,
-            iou=iou,
-            imgsz=imgsz,
-            batch=batch,
-            device=device,
-            image_name=image_name,
-            **model_kwargs,
-        ).reset_index(drop=True)
+        preds = predict_on_images(weights, image_paths, **settings).reset_index(drop=True)
+        completed_version = _local_weights_version(weights)
+        if version is not None and completed_version != version:
+            raise ValueError(f"Weights changed during inference: {weights}")
+        # Ultralytics may download a named checkpoint on first use.
+        provenance["version"] = completed_version
         if id_by_source:
             preds["image_name"] = preds["image_name"].map(id_by_source)
         validate_dataframes(preds, self.split_df)
@@ -406,6 +433,7 @@ class Evaluation:
                 self._predicted_image_paths.clear()
         self.preds_df = self._raw_preds_df.copy()
         if self._predicted_image_paths is not None:
+            self._prediction_settings = deepcopy(provenance)
             self._predicted_image_paths.update(image_paths)
         self._has_predictions = True
         if self._preprocessor.enabled:
@@ -534,21 +562,16 @@ class Evaluation:
         requested_paths = gt["image_path"].dropna().unique().tolist()
         if not requested_paths:
             raise ValueError(f"No 'image_path' values found in split_df (split={splits!r}).")
-        missing_paths = [p for p in requested_paths if p not in self._predicted_image_paths]
-        if not missing_paths:
-            return
         if self._weights_path is None:
+            if all(p in self._predicted_image_paths for p in requested_paths):
+                return
             raise ValueError(
                 "Evaluation has no predictions for requested images and no weights_path; "
                 "pass preds_df, set weights_path, or call predict_to_dataframe()."
             )
-        logger.info(
-            f"Generating predictions from weights '{self._weights_path}' for "
-            f"{len(missing_paths)} not-yet-predicted image(s)..."
-        )
         self._predict_image_paths(
             self._weights_path,
-            missing_paths,
+            requested_paths,
             append=self._has_predictions,
             **self._predict_kwargs,
         )
