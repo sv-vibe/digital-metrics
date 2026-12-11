@@ -1,3 +1,5 @@
+import math
+
 import pandas as pd
 import pytest
 from loguru import logger
@@ -70,8 +72,8 @@ def test_metrics_fields_populated(tiny_dataset: tuple[pd.DataFrame, pd.DataFrame
 
     for m in ev.metrics.values():
         assert m.ap50 >= 0.0
-        assert 0.0 <= m.precision <= 1.0
-        assert 0.0 <= m.recall <= 1.0
+        assert (0.0 <= m.precision <= 1.0) if m.tp + m.fp else math.isnan(m.precision)
+        assert (0.0 <= m.recall <= 1.0) if m.tp + m.fn else math.isnan(m.recall)
         assert 0.0 <= m.precision_ci_lower <= m.precision
         assert m.precision <= m.precision_ci_upper <= 1.0
 
@@ -183,8 +185,8 @@ def test_calibration_split_smoke(split_dataset: tuple[pd.DataFrame, pd.DataFrame
     assert set(ev.metrics.keys()) >= {"class_a", "class_b"}
     assert ev.cm is not None
     for m in ev.metrics.values():
-        assert 0.0 <= m.precision <= 1.0
-        assert 0.0 <= m.recall <= 1.0
+        assert (0.0 <= m.precision <= 1.0) if m.tp + m.fp else math.isnan(m.precision)
+        assert (0.0 <= m.recall <= 1.0) if m.tp + m.fn else math.isnan(m.recall)
 
 
 def test_calibration_split_thresholds_equal_val_insample(
@@ -361,3 +363,19 @@ def test_empty_image_gt_row_with_cohen_kappa() -> None:
     assert ev.metrics["a"].fp == 1  # prediction on the empty image
     assert ev.metrics["a"].cohen_kappa != -1.0
     assert ev.metrics["a"].ap50 >= 0.0
+
+
+def test_csv_preserves_identifiers_and_empty_background(tmp_path) -> None:
+    labels = ["NA", "NULL", "001", "1"]
+    gt = pd.DataFrame([(label, label, 0, 0, 10, 10, "test") for label in labels], columns=_GT_COLS)
+    gt.loc[len(gt)] = ["empty", None, None, None, None, None, "test"]
+    preds = pd.DataFrame([(label, label, 0, 0, 10, 10, 0.9) for label in labels], columns=_PRED_COLS)
+    gt_path, pred_path = tmp_path / "gt.csv", tmp_path / "pred.csv"
+    gt.to_csv(gt_path, index=False)
+    preds.to_csv(pred_path, index=False)
+    direct, loaded = Evaluation(preds, gt), Evaluation(str(pred_path), str(gt_path))
+    for evaluator in (direct, loaded):
+        evaluator("test", find_best_confs=False)
+        assert evaluator.classes == labels
+        assert list(evaluator.preds_df.image_name) == labels
+        assert all(evaluator.metrics[label].tp == 1 for label in labels)

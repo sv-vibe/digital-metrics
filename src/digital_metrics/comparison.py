@@ -382,8 +382,8 @@ def _paired_tests(
         diagnostic=diagnostic,
     )
     recall = mcnemar_recall(
-        baseline_gt.set_index("gt_index")["detected"],
-        candidate_gt.set_index("gt_index")["detected"],
+        baseline_gt.loc[baseline_gt["image_name"].isin(images)].set_index("gt_index")["detected"],
+        candidate_gt.loc[candidate_gt["image_name"].isin(images)].set_index("gt_index")["detected"],
         diagnostic=diagnostic,
     )
     return PairedClassResult(precision=precision, recall_interval=recall_interval, recall=recall)

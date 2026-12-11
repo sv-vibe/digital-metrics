@@ -231,3 +231,12 @@ The full pre-compression documents are in git at commit df6b1e1; read one with
 `git show df6b1e1:<path>`. Removed paths: `INFRA_MIGRATION.md`, `docs/agents/issue-tracker.md`,
 `docs/agents/triage-labels.md`, `docs/development/api-contract.md`,
 `docs/development/architecture.md`, `docs/development/metric-internals.md`; `AGENTS.md` was rewritten.
+
+
+### Undefined operating-point rates
+
+When no predictions remain for a class, precision, its Wilson bounds, perebrak and F1 are NaN.
+When no ground truth exists for a class, recall, its bounds, nedobrak and F1 are NaN.
+Match summaries average each available rate over its own contributing classes and weights.
+Weights-backed evaluations reuse generated predictions only with matching weights and inference settings.
+The optional Ultralytics backend uses the installed validator's CPU matcher on versions 8.4.70 and later.

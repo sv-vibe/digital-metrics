@@ -386,3 +386,53 @@ def test_predict_on_images_releases_gpu_on_error(monkeypatch: pytest.MonkeyPatch
     assert len(models) == 1
     assert models[0].predictor is None
     assert models[0].moved_to == "cpu"
+
+
+@pytest.mark.parametrize(
+    ("weights", "conf", "replaced", "regenerate"),
+    [
+        ("other.pt", 0.001, False, True),
+        ("run.pt", 0.3, False, True),
+        ("run.pt", 0.001, True, True),
+        ("run.pt", 0.001, False, False),
+    ],
+)
+def test_calibration_reuses_only_compatible_inference(
+    tmp_path, monkeypatch, weights, conf, replaced, regenerate
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "run.pt").write_bytes(b"first model")
+    gt = pd.DataFrame(
+        [(name, "cat", 0, 0, 10, 10, split, "/" + name) for name, split in [("val.jpg", "val"), ("test.jpg", "test")]],
+        columns=[
+            "image_name",
+            "instance_label",
+            "bbox_x_tl",
+            "bbox_y_tl",
+            "bbox_x_br",
+            "bbox_y_br",
+            "split",
+            "image_path",
+        ],
+    )
+    calls = []
+
+    def predict(weights, paths, **kwargs):
+        calls.append((weights, kwargs["conf"], list(paths)))
+        score = 0.9 if weights == "run.pt" and kwargs["conf"] == 0.001 else 0.4
+        return gt[gt.image_path.isin(paths)].drop(columns=["image_path", "split"]).assign(confidence=score)
+
+    monkeypatch.setattr("digital_metrics.evaluation.predict_on_images", predict)
+    ev = Evaluation(None, gt, weights_path="run.pt")
+    ev.predict_to_dataframe(weights, split="val", conf=conf)
+    if replaced:
+        new = tmp_path / "new.pt"
+        new.write_bytes(b"other model")
+        new.replace(tmp_path / "run.pt")
+    ev("test", calibration_split="val")
+    assert calls == [
+        (weights, conf, ["/val.jpg"]),
+        ("run.pt", 0.001, ["/val.jpg", "/test.jpg"] if regenerate else ["/test.jpg"]),
+    ]
+    assert ev.metrics["cat"].confidence == pytest.approx(0.9)
+    assert ev.metrics["cat"].tp == 1

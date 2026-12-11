@@ -15,12 +15,8 @@ and ``ultralytics`` / ``torch`` are imported lazily inside
 How the inputs are built
 ------------------------
 * IoU matrices come from ``ultralytics.utils.metrics.box_iou``.
-* Predictions are assigned to GT with a faithful re-match at every one of the
-  ten IoU thresholds (``0.50 … 0.95``) — a numpy port of
-  ``BaseValidator.match_predictions`` (non-scipy path, v8.4.70), which lives on
-  the validator class and is not exposed standalone. This is *matching*, not a
-  metric, so re-matching per threshold (rather than thresholding a single stored
-  IoU) follows the installed validator semantics for the supplied inputs.
+* Predictions are assigned by the installed validator at each of its ten standard
+  IoU thresholds using its default (non-scipy) matching strategy.
 * The resulting ``(n_pred, 10)`` correctness array, confidences, predicted
   classes and target classes are handed to ``ap_per_class``.
 
@@ -63,24 +59,16 @@ def _match_predictions(
     true_classes: npt.NDArray[np.integer[Any]],
     iou: npt.NDArray[np.float64],
 ) -> npt.NDArray[np.bool_]:
-    """Numpy port of ``BaseValidator.match_predictions`` (non-scipy path, v8.4.70).
+    """Run the installed validator's CPU matcher without model or dataset initialization."""
+    import torch
+    from ultralytics.engine.validator import BaseValidator
 
-    ``iou`` is the ``(n_gt, n_pred)`` IoU matrix. Returns an ``(n_pred, 10)`` bool
-    array marking, for each IoU threshold, whether each prediction is a correct
-    (right-class, unique, highest-IoU) match.
-    """
-    correct = np.zeros((pred_classes.shape[0], _IOUV.shape[0]), dtype=bool)
-    correct_class = true_classes[:, None] == pred_classes  # (n_gt, n_pred)
-    iou = iou * correct_class  # zero out wrong-class pairs
-    for i, threshold in enumerate(_IOUV):
-        matches = np.array(np.nonzero(iou >= threshold)).T
-        if matches.shape[0]:
-            if matches.shape[0] > 1:
-                matches = matches[iou[matches[:, 0], matches[:, 1]].argsort()[::-1]]
-                matches = matches[np.unique(matches[:, 1], return_index=True)[1]]
-                matches = matches[np.unique(matches[:, 0], return_index=True)[1]]
-            correct[matches[:, 1].astype(int), i] = True
-    return correct
+    validator = object.__new__(BaseValidator)
+    validator.iouv = torch.linspace(0.5, 0.95, 10)
+    return np.asarray(
+        validator.match_predictions(torch.tensor(pred_classes), torch.tensor(true_classes), torch.tensor(iou)),
+        dtype=bool,
+    )
 
 
 def _ap_per_class_results(
