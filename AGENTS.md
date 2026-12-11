@@ -90,8 +90,7 @@ uv build                                                        # wheel/sdist (r
 
 ## Code standards
 
-- Keep syntax and annotations valid for Python 3.12, the minimum the gate runs on; do not add
-  `from __future__ import annotations`. Public `Literal` aliases stay plain assignments so
+- Keep syntax and annotations valid for Python 3.12, the minimum the gate runs on. Public `Literal` aliases stay plain assignments so
   `typing.get_args` keeps working on them; private aliases use the `type` statement.
 - Fully annotate public functions; mypy runs `strict`. Scope `ignore_missing_imports` overrides to
   the affected modules; prefer stubs (`pandas-stubs`) to `Any`.
