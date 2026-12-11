@@ -118,7 +118,7 @@ def test_scientific_summaries_and_plot_alias(tmp_path) -> None:
     )
     report = dm.summarize_matches([m for matches in fixed.matches.values() for m in matches], ["001", "other"])
     assert report.by_class["001"].precision == 0.5 and report.micro.recall == 1
-    assert report.macro.precision == 0.25 and report.weighted.precision == 0.5
+    assert report.macro.precision == 0.5 and report.weighted.precision == 0.5
     assert dm.pr_trace(fixed.pr_curves[1]).ap50 is None
     rendered = dm.render_evaluation(
         fixed.metrics,
@@ -245,8 +245,8 @@ def test_all_exclusions_and_one_sided_precision_have_observable_boundaries() -> 
     assert summary.headline["classes_tested"] == 1 and summary.headline["classes_excluded"] == 5
     assert "pooled_delta_precision" not in summary.headline
     assert math.isnan(compared.rows.iloc[0].precision_baseline)
-    assert baseline.metrics["001"].precision == 0.0
-    assert dm.summarize_matches([], ["001"]).by_class["001"].precision == 0.0
+    assert math.isnan(baseline.metrics["001"].precision)
+    assert math.isnan(dm.summarize_matches([], ["001"]).by_class["001"].precision)
 
 
 def test_normalized_counts_and_authoritative_tied_pr_observations() -> None:

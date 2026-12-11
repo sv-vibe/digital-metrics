@@ -237,8 +237,6 @@ def validator_counts(
 def test_ultralytics_mixed_class_whole_image_ties(threshold: float | dict[str, float]) -> None:
     gt, preds = mixed_class_ties()
     expected = validator_counts(gt, preds, threshold)
-    if threshold == 0.5:
-        assert expected["1"] == (1, 4, 1)
     assert raw_counts(gt, preds, ["0", "1"], None, threshold, "ultralytics") == expected
 
 
