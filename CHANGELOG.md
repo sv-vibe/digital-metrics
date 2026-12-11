@@ -3,6 +3,87 @@
 Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
 in `docs/changelog-history.md`.
 
+## v0.12.3 (2026-12-11)
+
+### Bug Fixes
+
+- **metrics**: exclude undefined values from public tracking means (#40) (`8a72cbf`)
+
+
+### Build System
+
+- replace the release wrappers with prek hooks and direct semantic-release (#52) (`ff13920`)
+
+- replace .pre-commit-config.yaml with prek.toml
+
+  Fixers, ruff, the lock check and mypy run at commit. The same checks run read-only at push, followed by the whole test suite and a clean-tree check. A commit-msg hook checks the Conventional Commits subject. The test suite no longer runs on every commit, and the post-commit release hook and the manual changelog hook are gone.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
+- **lint**: enforce runtime-evaluated annotations (#54) (`027a7a3`)
+
+- **lint**: enforce runtime-evaluated annotations (`027a7a3`)
+
+
+### Code Style
+
+- end every documentation file with one newline
+
+  Output of prek run --all-files; no other change.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
+
+### Continuous Integration
+
+- release with semantic-release directly
+
+  release.yml calls semantic-release version. Its build_command updates the root package version in uv.lock and stages the file, so the release commit still changes pyproject.toml, uv.lock and CHANGELOG.md. The helper scripts local_release.py and publish_release.py, with their lock directory, attempt record and changelog digest, are deleted.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
+- drop the installed-wheel check from the PyPI workflow
+
+  twine check --strict and the file-name assertion stay.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
+
+### Documentation
+
+- describe the prek hooks and the direct semantic-release run
+
+  AGENTS.md points at prek.toml for the checks. DOCS.md § Operations holds the release and PyPI procedures that docs/local-release.md carried, less the parts about the deleted helper scripts. Both READMEs link there.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
+  ---------
+
+  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
+- remove verified duplicate and obsolete agent guidance (`027a7a3`)
+
+
+### Testing
+
+- drop the AST import-boundary test
+
+  It parsed seven source files to forbid three imports. The core install has none of the three packages, so the test suite already fails on such an import.
+
+  Refs #52
+
+  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
+
 ## v0.12.2 (2026-12-11)
 
 ### Bug Fixes
