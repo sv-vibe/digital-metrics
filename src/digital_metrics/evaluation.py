@@ -40,6 +40,16 @@ def _read_evaluation_csv(path: str) -> pd.DataFrame:
     )
 
 
+def _local_weights_version(weights: str) -> tuple[int, int, int, int, int] | None:
+    if "://" in str(weights):
+        return None
+    try:
+        version = Path(weights).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return version.st_dev, version.st_ino, version.st_size, version.st_mtime_ns, version.st_ctime_ns
+
+
 class Evaluation:
     """Orchestrator for object-detection evaluation metrics."""
 
@@ -382,7 +392,8 @@ class Evaluation:
         settings = dict(
             conf=conf, iou=iou, imgsz=imgsz, batch=batch, device=device, image_name=image_name, **model_kwargs
         )
-        provenance = {"weights": weights, "settings": settings}
+        version = _local_weights_version(weights)
+        provenance = {"weights": weights, "version": version, "settings": settings}
         if append and self._prediction_settings != provenance:
             append = False
         if append and self._predicted_image_paths is not None:
@@ -405,6 +416,11 @@ class Evaluation:
                     raise ValueError(f"Inference image_name normalization collision for {key!r}.")
                 id_by_source[key] = str(values[0])
         preds = predict_on_images(weights, image_paths, **settings).reset_index(drop=True)
+        completed_version = _local_weights_version(weights)
+        if version is not None and completed_version != version:
+            raise ValueError(f"Weights changed during inference: {weights}")
+        # Ultralytics may download a named checkpoint on first use.
+        provenance["version"] = completed_version
         if id_by_source:
             preds["image_name"] = preds["image_name"].map(id_by_source)
         validate_dataframes(preds, self.split_df)
