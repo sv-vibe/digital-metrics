@@ -85,4 +85,3 @@ print(ev.best_confidences)
 print(ev.cm)          # ndarray (n_classes+1, n_classes+1)
 print(ev.class_labels)
 ```
-

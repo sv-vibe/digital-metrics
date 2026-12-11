@@ -17,4 +17,3 @@ ev = Evaluation(preds_df, split_df, matching_strategy="hungarian")
 mirroring Ultralytics' internal assignment. Use `"greedy"` for confidence-sorted
 YOLO-style matching, or `"hungarian"` for annotation-audit workflows where you
 want the most plausible pairing between predicted and ground-truth boxes.
-

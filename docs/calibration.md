@@ -46,4 +46,3 @@ calibration split and applied to the evaluation split.
 > keeps every detection — optimisation had no effect (e.g. predictions matching
 > the ground truth so closely that the F1-optimal cut is the floor). A `WARNING`
 > is logged per class (or once, for `"global"`) when this happens.
-

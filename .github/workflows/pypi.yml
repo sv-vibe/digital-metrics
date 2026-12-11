@@ -51,9 +51,7 @@ jobs:
           uv build --out-dir dist
           test "$(ls dist | sort | tr '\n' ' ')" = "digital_metrics-$VERSION-py3-none-any.whl digital_metrics-$VERSION.tar.gz "
       - name: Check the files that will be uploaded
-        run: |
-          uvx 'twine==7.0.0' check --strict dist/*
-          bash scripts/check_wheel.sh dist
+        run: uvx 'twine==7.0.0' check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

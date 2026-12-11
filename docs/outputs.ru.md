@@ -61,4 +61,3 @@ gt_vis, pred_vis = ev.get_dfs_visualization()
 # а эталон, обнаруженный только таким отфильтрованным предсказанием, — "FN".
 gt_vis, pred_vis = ev.get_dfs_visualization(apply_thresholds=True)
 ```
-
