@@ -296,3 +296,12 @@ def test_new_render_save_failure_releases_owned_figure(tiny_dataset, tmp_path: P
     ):
         render_evaluation({"class_a": Metrics(tp=1)}, truth, None, [], path=str(tmp_path))
     assert set(plt.get_fignums()) == before
+
+
+def test_paired_ignores_outside_split_in_each_hypothesis() -> None:
+    frames = _paired_statuses()
+    params = {"classes": ["x", "y"], "iterations": 100}
+    scope = ["a", "b"]
+    expected = compare_paired(*(frame[frame.image_name.isin(scope)] for frame in frames), scope, **params)
+    actual = compare_paired(*frames, scope, **params)
+    assert actual.model_dump_json() == expected.model_dump_json()

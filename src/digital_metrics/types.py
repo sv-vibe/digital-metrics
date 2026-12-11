@@ -91,7 +91,7 @@ class Metrics(BaseModel):
 
     def _wilson_interval(self, errors: float, confidence_level: float = 0.95) -> tuple[float, float]:
         """Wilson bounds of TP against ``errors`` (FP or FN); NaN when counts are not observed."""
-        if not self.counts_observed:
+        if not self.counts_observed or self.tp + errors == 0:
             return float("nan"), float("nan")
         return calculate_confidence_interval(self.tp, self.tp + errors, confidence_level=confidence_level)
 
@@ -107,12 +107,12 @@ class Metrics(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def precision(self) -> float:
-        return self.tp / max(self.tp + self.fp, 1e-6)
+        return self.tp / (self.tp + self.fp) if self.tp + self.fp else float("nan")
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def recall(self) -> float:
-        return self.tp / max(self.tp + self.fn, 1e-6)
+        return self.tp / (self.tp + self.fn) if self.tp + self.fn else float("nan")
 
     @computed_field  # type: ignore[prop-decorator]
     @property
