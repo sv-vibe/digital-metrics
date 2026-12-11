@@ -14,7 +14,7 @@ of the core install. Enable it with::
 Four things are logged (all opt-out-able):
 
 * **Scalars** — per-class P/R/F1/mAP as scalar plots + a per-class metrics table,
-  and the headline means (nan-aware for AP) as single values.
+  and the means over available class values as single values.
 * **Artifacts** — the analyst/production dashboard DataFrames, the written Excel
   files, ``best_confidences`` and the confusion matrix.
 * **Plots** — the confidence-interval PNGs as images and the confusion matrix as
@@ -39,10 +39,6 @@ if TYPE_CHECKING:
 # Core per-class metrics mirrored as ClearML scalar plots (one plot per metric,
 # one series per class). All are columns of the per-class metrics DataFrame.
 CORE_METRICS = ("precision", "recall", "f1_score", "ap50", "ap75", "ap50_95")
-
-# Metrics whose class average must ignore NaN (AP is NaN for classes absent from
-# the evaluated split — see DOCS.md § Metric internals).
-_NAN_AWARE = ("ap50", "ap75", "ap50_95")
 
 # The confidence-interval PNGs get_dashboards writes into its output directory.
 _CI_PLOT_METRICS = ("recall", "precision", "perebrak", "nedobrak")
@@ -74,8 +70,8 @@ def summarize_metrics(metrics: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, 
 
     Returns:
         ``(df, means)`` — the per-class metrics DataFrame (index = class name) and
-        a ``{"mean_<metric>": value}`` dict over :data:`CORE_METRICS`. Means for
-        AP metrics use ``nanmean`` so classes absent from the split are excluded.
+        a ``{"mean_<metric>": value}`` dict over :data:`CORE_METRICS`. Each mean excludes classes
+        where that metric is undefined.
 
     This is torch/clearml-free so it can be unit-tested without the extra.
     """
@@ -85,8 +81,8 @@ def summarize_metrics(metrics: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, 
         if metric not in df.columns:
             continue
         values = df[metric].to_numpy(dtype=float)
-        reduce = np.nanmean if metric in _NAN_AWARE else np.mean
-        means[f"mean_{metric}"] = float(reduce(values)) if len(values) else float("nan")
+        available = values[~np.isnan(values)]
+        means[f"mean_{metric}"] = float(np.mean(available)) if len(available) else float("nan")
     return df, means
 
 
