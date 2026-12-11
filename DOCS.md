@@ -52,9 +52,7 @@ Scripts: `eval.py` (end-to-end on fixtures), `eval_identity.py` (preds == GT -> 
 `sanity_corrupt_labels.py`, `compare_backends.py`, `compare_ultralytics.py`,
 `compare_ultralytics_prf1.py`, `profile_backends.py` (`--calibrated`, `--gt/--preds/--only`),
 `plot_prf1_vs_map.py` (gitignored PNGs), `create_review_examples.py` (synthetic fixtures and
-`docs/prf1_operating_points.svg`), `quickstart_from_weights.py` (needs the ultralytics extra),
-`local_release.py` and `publish_release.py` (release helpers run by the release workflow),
-`check_wheel.sh` (installs the built wheel without extras and checks it; run by the PyPI workflow).
+`docs/prf1_operating_points.svg`), `quickstart_from_weights.py` (needs the ultralytics extra).
 
 ## Domain terms
 
@@ -184,13 +182,39 @@ All must exist after any refactor; keyword-only after `iou_threshold` (`Evaluati
 - **Local evaluation**: `uv run python scripts/eval.py` loads `fixtures/ground_truths_all.csv` and
   `fixtures/predicts_all.csv`, preprocesses (conf 0.1, containment 0.9, NMS IoU 0.6), calibrates on
   `val`, evaluates `test` at IoU 0.3 with `greedy`/`continuous`, and rewrites `fixtures/eval_*`.
-- **Release**: `.github/workflows/release.yml` runs `scripts/publish_release.py` on every push
-  to `main`, which is how a merged PR arrives; a failed run is re-run from Actions. For a local
-  rehearsal in a disposable clone, attempt state is `digital-metrics-release.json` under the Git
-  directory and a shared `digital-metrics-release.lock` directory serialises worktrees; inspect
-  `owner.json` and confirm the process stopped before removing a stale lock. Details:
-  [docs/local-release.md](docs/local-release.md). The tag it pushes with the deploy key starts `.github/workflows/pypi.yml` for
-  the new tag, which uploads it to PyPI; see [Upload to PyPI](docs/local-release.md#upload-to-pypi).
+- **Release**: `.github/workflows/release.yml` runs `semantic-release version` (Python Semantic
+  Release, pinned in the workflow, in an isolated uv environment) on every push to `main`, which is
+  how a merged PR arrives. Conventional Commits since the last reachable `vX.Y.Z` tag decide the
+  version: `fix:` and `perf:` bump PATCH, `feat:` bumps MINOR, a breaking change (`!` or
+  `BREAKING CHANGE:`) bumps MINOR below 1.0 (`major_on_zero = false`), and other types release
+  nothing. When a bump is due the command writes the version to `pyproject.toml`, runs the
+  `build_command` of `[tool.semantic_release]` (it updates the root version in `uv.lock` and stages
+  the file), regenerates `CHANGELOG.md` from `templates/CHANGELOG.md.j2`, which appends the curated
+  notes in `docs/changelog-history.md`, commits `chore(release): X.Y.Z`, creates the annotated tag
+  `vX.Y.Z` and pushes both with the deploy key in the `RELEASE_DEPLOY_KEY` secret, which the
+  ruleset of `main` lets bypass pull requests. The push of the release commit starts `release.yml`
+  again; that run stops at the `chore(release): ` tip.
+  - A failed run is re-run from Actions; every run starts from the current tip of `main`.
+  - A run that pushed the release commit and not the tag: push the tag by hand,
+    `git tag -a vX.Y.Z -m vX.Y.Z <release commit>` then `git push origin vX.Y.Z`.
+  - Rehearsal, in a disposable clone only:
+    `uv run semantic-release version --no-push --no-vcs-release`; add `--print` to see only the
+    next version.
+- **Upload to PyPI**: the tag pushed with the deploy key starts `.github/workflows/pypi.yml`. Its
+  `build` job checks out the tag and accepts it only if it is `chore(release): X.Y.Z` on `main` and
+  `pyproject.toml` has `version = "X.Y.Z"`. It builds the sdist and the wheel, runs
+  `twine check --strict` and hands the files to the `upload` job. That job runs no repository
+  code, holds only `id-token: write` in the `pypi` environment and uploads through PyPI Trusted
+  Publishing, so no token is stored. The publisher on PyPI pins the file name `pypi.yml` and the
+  environment name `pypi`; change the publisher before renaming either, the repository or the
+  organization.
+  - A failed `upload` job: "Re-run failed jobs" in Actions uploads the same files while the 7-day
+    artifact exists.
+  - No PyPI run appeared for a new tag, or `pypi.yml` had a defect fixed on `main` (a re-run uses
+    the workflow file of the original run, so it does not pick up the fix):
+    `gh workflow run pypi.yml --ref main -f tag=vX.Y.Z`.
+  - PyPI never accepts other bytes under an uploaded file name, nor the name of a deleted file.
+    Yank a bad upload and fix it in the next release.
 - **Live ClearML**: deploy this project's own ClearML into its own namespace (prefix such as
   `digital-metrics-it-<id>`, never a protected name), with a `ResourceQuota`, `LimitRange`, default
   storage class and teardown; reach it by `kubectl port-forward`. Namespaces are deleted 48 hours

@@ -99,4 +99,3 @@ ev = Evaluation(
 Each config's defaults mirror the flat-kwarg defaults, so `Evaluation(preds, split)`
 and `Evaluation(preds, split, scoring=ScoringConfig())` behave identically.
 `backend` stays a flat top-level argument.
-

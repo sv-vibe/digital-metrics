@@ -20,4 +20,3 @@ ev = Evaluation(
 
 Each threshold is independent — set only the ones you need. Setting a threshold
 to `None` (the default) disables that suppression type.
-
