@@ -7,6 +7,7 @@ optional ``clearml`` extra installed.
 
 from typing import Any
 
+import pytest
 from loguru import logger
 
 from digital_metrics import Evaluation, Metrics
@@ -86,14 +87,15 @@ def _metrics(**ap: float) -> Metrics:
 def test_summarize_metrics_nanmean_excludes_absent_class() -> None:
     metrics = {
         "a": _metrics(ap50=0.8, ap75=0.6, ap50_95=0.5),
-        "b": _metrics(ap50=float("nan"), ap75=float("nan"), ap50_95=float("nan")),
+        "b": Metrics(tp=0, fp=0, fn=2, confidence=0.5, ap50=float("nan"), ap75=float("nan"), ap50_95=float("nan")),
     }
     df, means = summarize_metrics(metrics)
 
     assert list(df.index) == ["a", "b"]
-    # AP means ignore the NaN class; precision (computed field) averages both.
     assert means["mean_ap50"] == 0.8
-    assert means["mean_precision"] == df["precision"].mean()
+    assert means["mean_precision"] == pytest.approx(0.8)
+    assert means["mean_recall"] == pytest.approx(0.4)
+    assert means["mean_f1_score"] == pytest.approx(0.8)
 
 
 def test_log_evaluation_dispatches_all_layers(tiny_dataset, tmp_path) -> None:
