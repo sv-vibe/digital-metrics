@@ -8,7 +8,6 @@ from .external import compute_detection_metrics
 from .operating_points import Backend
 from .torchmetrics_metrics import compute_torchmetrics_metrics, find_torchmetrics_confidence
 from .ultralytics_metrics import (
-    YoloMetrics,
     compute_ultralytics_confusion_matrix,
     compute_ultralytics_metrics,
     find_ultralytics_confidence,
@@ -16,7 +15,6 @@ from .ultralytics_metrics import (
 
 __all__ = [
     "Backend",
-    "YoloMetrics",
     "compute_detection_metrics",
     "compute_torchmetrics_metrics",
     "compute_ultralytics_confusion_matrix",

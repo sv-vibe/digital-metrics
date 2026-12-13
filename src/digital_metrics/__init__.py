@@ -1,6 +1,5 @@
 from .backends import (
     Backend,
-    YoloMetrics,
     compute_detection_metrics,
     compute_torchmetrics_metrics,
     compute_ultralytics_confusion_matrix,
@@ -95,7 +94,6 @@ __all__ = [
     "PreprocessConfig",
     "TRANSLIT_SCHEMES",
     "ScoringConfig",
-    "YoloMetrics",
     "compute_detection_metrics",
     "compute_torchmetrics_metrics",
     "compute_ultralytics_confusion_matrix",

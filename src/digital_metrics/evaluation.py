@@ -15,7 +15,8 @@ from .calibration import ConfidenceCalibrator
 from .config import InferenceConfig, PreprocessConfig, ScoringConfig
 from .engines import BackendEngine, NativeEngine, ScoringEngine, ScoringInputs
 from .inference import ImageNameMode, predict_on_images
-from .matching import MatchingStrategy, compute_iou_matrix, find_duplicates_bboxes
+from .matching import MatchingStrategy
+from .preparation import duplicate_indices
 from .preprocess import PredictionPreprocessor
 from .reporting import get_dashboards, plot_confidence_intervals
 from .scoring import APMethod, ConfidenceOptimization, get_confusions
@@ -278,20 +279,9 @@ class Evaluation:
     def _preprocess(self) -> None:
         """Remove duplicate GT boxes (based on near-identical IoU)."""
         initial_len = len(self.split_df)
-        dups: list[int] = []
-        for _, file_df in self.split_df.dropna(subset=["instance_label"]).groupby(
-            ["image_name", "instance_label"], sort=False
-        ):
-            bboxes = np.array(
-                file_df.apply(
-                    lambda x: np.array(x[["bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]]),
-                    axis=1,
-                ).to_list()
-            )
-            iou_matrix = compute_iou_matrix(bboxes, bboxes)
-            dup_positions, _ = find_duplicates_bboxes(iou_matrix)
-            dups.extend(file_df.iloc[dup_positions].index.tolist())
-
+        dups = duplicate_indices(
+            self.split_df.dropna(subset=["instance_label"]), group_by=["image_name", "instance_label"]
+        )
         self.split_df = self.split_df.drop(dups)
         logger.info(f"Preprocessing removed {initial_len - len(self.split_df)} duplicate GT rows.")
 
@@ -655,9 +645,6 @@ class Evaluation:
             classes=self.classes,
             split_image_names=split_image_names,
         )
-
-    def _get_metrics_as_df(self) -> pd.DataFrame:
-        return pd.DataFrame.from_dict({k: v.model_dump() for k, v in self.metrics.items()}, orient="index")
 
     def get_dashboards(
         self,
