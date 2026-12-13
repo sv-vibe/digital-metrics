@@ -1,7 +1,7 @@
 """Frame preparation for native calibration, fixed scoring and unfiltered AP."""
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -94,9 +94,9 @@ def _prediction_geometry(predictions: pd.DataFrame) -> tuple[pd.DataFrame, dict[
     return numeric, excluded
 
 
-def duplicate_indices(rows: pd.DataFrame, *, group_by: list[str]) -> list[int]:
+def duplicate_indices(rows: pd.DataFrame, *, group_by: list[str]) -> list[Hashable]:
     """Collect original row indices. Callers own eligibility and grouping policy."""
-    duplicates: list[int] = []
+    duplicates: list[Hashable] = []
     for _, group in rows.groupby(group_by, sort=False):
         if len(group) < 2:
             continue
