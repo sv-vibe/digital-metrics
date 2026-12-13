@@ -319,3 +319,12 @@ def test_duplicate_policy_is_explicit_per_api(tiny_dataset) -> None:
     frames = prepare_evaluation(truth, empty, images=["img1"], deduplicate=True)
     assert frames.ground_truth["instance_label"].tolist() == ["car"]
     assert frames.excluded_ground_truth == {"gt:1": "duplicate_ground_truth", "gt:2": "duplicate_ground_truth"}
+
+
+def test_duplicate_indices_preserve_string_row_labels(tiny_dataset) -> None:
+    from digital_metrics.preparation import duplicate_indices
+
+    gt, _ = tiny_dataset
+    pair = gt.iloc[[0, 0]].copy()
+    pair.index = ["first", "second"]
+    assert duplicate_indices(pair, group_by=["image_name"]) == ["second"]
