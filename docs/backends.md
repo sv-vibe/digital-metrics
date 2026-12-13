@@ -51,8 +51,7 @@ uv pip install "digital-metrics[torchmetrics]"
 Calling a backend without its extra raises `ImportError` with an install hint; an
 unknown `backend` raises `ValueError`. The underlying functions
 (`compute_ultralytics_metrics`, `compute_torchmetrics_metrics`) are also public
-and callable directly. `YoloMetrics` is kept as a backward-compatible alias of
-`DetectionMetrics`.
+and callable directly.
 
 > These backends are the apples-to-apples comparison path. This library's own
 > `Evaluation` P/R/F1 are intentionally custom and are **not** meant to match

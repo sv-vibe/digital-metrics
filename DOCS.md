@@ -149,7 +149,7 @@ All must exist after any refactor; keyword-only after `iou_threshold` (`Evaluati
   f1_score, perebrak, nedobrak, *_ci_lower, *_ci_upper`, `counts_observed`; backend-adapted
   unthresholded rows use `cohen_kappa = -1`. `PredictMatch` has computed `type` and optional `iou`.
 - Aliases: `APMethod`, `MatchingStrategy`, `ConfidenceOptimization` (`per_class`|`global`),
-  `Backend` (`ultralytics`|`torchmetrics`); `YoloMetrics` aliases `DetectionMetrics`.
+  `Backend` (`ultralytics`|`torchmetrics`). Both backends return `DetectionMetrics`.
 - Subpackage functions: `preprocess.filter_by_confidence`, `preprocess.apply_nms(preds_df, same_class_containment_threshold,
   cross_class_iou_threshold)`, `scoring.compute_map(gt_df, preds_df, metrics, split_image_names, method,
   strategy)`, `matching.match_boxes(gt_df, preds_df, iou_threshold, strategy, split_image_names)`.
@@ -240,3 +240,13 @@ When no ground truth exists for a class, recall, its bounds, nedobrak and F1 are
 Match summaries average each available rate over its own contributing classes and weights.
 Weights-backed evaluations reuse generated predictions only with matching weights and inference settings.
 The optional Ultralytics backend uses the installed validator's CPU matcher on versions 8.4.70 and later.
+
+## Migrating from 0.12
+
+Import `DetectionMetrics` instead of the removed `YoloMetrics` alias.
+Use `indices = find_duplicates_bboxes(matrix)` directly. The second, always-empty
+list was removed. The function returns sorted positions and keeps the first surviving
+box. The `Evaluation` facade groups eligible rows by image and label, while
+`prepare_evaluation` groups complete boxes by image. Both use the same overlap
+kernel. Native and frame evaluation share operating-point scoring, while their
+callers still choose calibration, AP truth eligibility and kappa handling.

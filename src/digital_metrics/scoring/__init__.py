@@ -9,8 +9,11 @@ from .confidence import (
 )
 from .confusion import get_confusion_matrix, get_confusions
 from .kappa import compute_kappa
+from .population import compute_metrics_from_matches, score_population
 
 __all__ = [
+    "compute_metrics_from_matches",
+    "score_population",
     "APMethod",
     "PRObservation",
     "build_pr_observations",

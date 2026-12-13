@@ -94,6 +94,18 @@ def _prediction_geometry(predictions: pd.DataFrame) -> tuple[pd.DataFrame, dict[
     return numeric, excluded
 
 
+def duplicate_indices(rows: pd.DataFrame, *, group_by: list[str]) -> list[int]:
+    """Collect original row indices. Callers own eligibility and grouping policy."""
+    duplicates: list[int] = []
+    for _, group in rows.groupby(group_by, sort=False):
+        if len(group) < 2:
+            continue
+        boxes = group[BBOX_COLS].to_numpy(dtype=float)
+        positions = find_duplicates_bboxes(compute_iou_matrix(boxes, boxes))
+        duplicates.extend(group.iloc[positions].index)
+    return duplicates
+
+
 def prepare_evaluation(
     ground_truth: pd.DataFrame,
     predictions: pd.DataFrame,
@@ -147,12 +159,7 @@ def prepare_evaluation(
     prepared_preds = prepared_preds[prepared_preds["source_row_id"].isin(scoped_ids)].copy()
     ap_preds = ap_preds[ap_preds["source_row_id"].isin(scoped_ids)].copy()
 
-    duplicates: list[int] = []
-    if deduplicate:
-        for _, group in src_gt.dropna(subset=BBOX_COLS).groupby("image_name", sort=False):
-            boxes = group[BBOX_COLS].to_numpy(dtype=float)
-            positions, _ = find_duplicates_bboxes(compute_iou_matrix(boxes, boxes))
-            duplicates.extend(group.iloc[positions].index)
+    duplicates = duplicate_indices(src_gt.dropna(subset=BBOX_COLS), group_by=["image_name"]) if deduplicate else []
     if split is not None:
         if "split" not in src_gt or split not in set(src_gt["split"].dropna()):
             raise ValueError(f"Unknown ground-truth split {split!r}")

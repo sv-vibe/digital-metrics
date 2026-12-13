@@ -6,29 +6,12 @@ from tqdm import tqdm
 
 from ..calibration import ConfidenceCalibrator
 from ..matching import MatchingStrategy, match_boxes
-from ..scoring import APMethod, compute_kappa, compute_map, get_confusion_matrix, slice_by_conf
-from ..types import Metrics, PredictMatch
+from ..scoring import APMethod, compute_kappa, score_population
+from ..types import Metrics
 from ..validation import validate_dataframes
 from .base import EvaluationResult, ScoringInputs
 
 _BBOX_COLS = ["bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]
-
-
-def compute_metrics_from_matches(
-    matches: dict[str, list[PredictMatch]],
-    classes: list[str],
-    best_confidences: dict[str, float],
-) -> dict[str, Metrics]:
-    """Tally TP/FP/FN per class from match records into ``Metrics`` objects."""
-    result: dict[str, Metrics] = {}
-    for c in classes:
-        m = Metrics()
-        m.confidence = best_confidences.get(c, 0.0)
-        for match in matches.get(c, []):
-            pred_type = match.type.lower()
-            setattr(m, pred_type, getattr(m, pred_type) + 1)
-        result[c] = m
-    return result
 
 
 class NativeEngine:
@@ -82,32 +65,24 @@ class NativeEngine:
             best_confidences = self._calibrator.find_from_matches(matches)
             logger.info("Best thresholds found.")
 
-        logger.info("Filtering by best confidence thresholds...")
-        unfiltered_matches = matches
-        sliced = slice_by_conf(matches, self._classes, best_confidences)
-        logger.info("Filtering complete.")
-
-        logger.info("Computing metrics and confusion matrix...")
-        metrics = compute_metrics_from_matches(sliced, self._classes, best_confidences)
-        compute_map(
-            gt_df,
-            inputs.raw_preds_df,
-            metrics,
-            split_image_names,
+        scored = score_population(
+            matches,
+            self._classes,
+            best_confidences,
+            ap_truth=gt_df,
+            ap_predictions=inputs.raw_preds_df,
+            images=split_image_names,
             method=self._ap_method,
             strategy=self._matching_strategy,
         )
-        self._compute_cohen_kappa(metrics, inputs)
-        cm, class_labels = get_confusion_matrix(sliced, self._classes)
-        logger.info("Metrics and confusion matrix computed.")
-
+        self._compute_cohen_kappa(scored.metrics, inputs)
         return EvaluationResult(
-            metrics=metrics,
+            metrics=scored.metrics,
             best_confidences=best_confidences,
-            cm=cm,
-            class_labels=class_labels,
-            matches=sliced,
-            unfiltered_matches=unfiltered_matches,
+            cm=scored.cm,
+            class_labels=scored.labels,
+            matches=scored.matches,
+            unfiltered_matches=matches,
         )
 
     def _compute_cohen_kappa(self, metrics: dict[str, Metrics], inputs: ScoringInputs) -> None:
