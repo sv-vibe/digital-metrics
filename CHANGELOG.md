@@ -3,6 +3,19 @@
 Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
 in `docs/changelog-history.md`.
 
+## v0.13.0 (2026-12-13)
+
+### Refactoring
+
+- share native scoring and retire obsolete metrics APIs (#65)
+
+  Share fixed-threshold scoring and the duplicate-box loop. Keep the existing image-only versus image-and-label grouping policies explicit, retain original row labels and separate AP from confidence filtering. Remove the unused private metrics converter.
+
+  Full pre-push checks passed including strict mypy and pytest. Optional dependency tests can skip. No live ClearML experiment was run.
+
+  Closes #65 (`11043cf`)
+  **Breaking change:** import DetectionMetrics instead of YoloMetrics. find_duplicates_bboxes returns a single list of positions. See DOCS.md for migration. The clearml-yolo change uses the frame API supported by both releases.
+
 ## v0.12.3 (2026-12-11)
 
 ### Bug Fixes
