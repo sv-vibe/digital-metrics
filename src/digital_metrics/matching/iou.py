@@ -46,15 +46,10 @@ def compute_iou_matrix(
 def find_duplicates_bboxes(
     iou_matrix: npt.NDArray[np.float64],
     threshold: float = 0.99,
-) -> tuple[list[int], list[int]]:
+) -> list[int]:
     """Return positional indices of duplicate boxes (IoU > threshold).
 
-    For each pair (i, j) with i < j and IoU > threshold, j is marked for
-    removal (keeping the first occurrence).
-
-    Returns:
-        (to_remove, []) — positional indices to drop, empty second element
-        for API compatibility.
+    Retain the first surviving box. Suppressed boxes cannot suppress later ones.
     """
     n = iou_matrix.shape[0]
     to_remove: set[int] = set()
@@ -64,4 +59,4 @@ def find_duplicates_bboxes(
         for j in range(i + 1, n):
             if iou_matrix[i, j] > threshold:
                 to_remove.add(j)
-    return list(to_remove), []
+    return sorted(to_remove)

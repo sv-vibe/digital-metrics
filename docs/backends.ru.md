@@ -51,8 +51,7 @@ uv pip install "digital-metrics[torchmetrics]"
 Вызов бэкенда без установленного extra поднимает `ImportError` с подсказкой по
 установке; неизвестный `backend` — `ValueError`. Базовые функции
 (`compute_ultralytics_metrics`, `compute_torchmetrics_metrics`) тоже публичны и
-вызываются напрямую. `YoloMetrics` сохранён как обратносовместимый алиас
-`DetectionMetrics`.
+вызываются напрямую.
 
 > Эти бэкенды — путь для прямого сравнения «один в один». Собственные P/R/F1 из
 > `Evaluation` намеренно кастомные и **не** предназначены для численного
