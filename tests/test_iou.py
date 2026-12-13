@@ -46,13 +46,12 @@ def test_find_duplicates_basic() -> None:
     iou = np.eye(3)
     iou[0, 1] = 0.999  # box 1 duplicates box 0
     iou[1, 0] = 0.999
-    to_remove, extra = find_duplicates_bboxes(iou, threshold=0.99)
-    assert 1 in to_remove
-    assert extra == []
+    to_remove = find_duplicates_bboxes(iou, threshold=0.99)
+    assert to_remove == [1]
 
 
 def test_find_duplicates_no_dups() -> None:
     iou = np.eye(3)  # only self-overlap
-    to_remove, _ = find_duplicates_bboxes(iou, threshold=0.99)
+    to_remove = find_duplicates_bboxes(iou, threshold=0.99)
     # Diagonal entries are 1.0 but i==j so they are skipped (j must be > i)
     assert to_remove == []

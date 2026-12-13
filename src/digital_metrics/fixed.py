@@ -7,10 +7,9 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from .engines import compute_metrics_from_matches
 from .matching import MatchingStrategy, match_boxes
-from .scoring import APMethod, get_confusion_matrix, slice_by_conf
-from .scoring.ap import PRObservation, _compute_map_with_observations, _ordered_observations
+from .scoring import APMethod, score_population
+from .scoring.ap import PRObservation, _ordered_observations
 from .types import Metrics, PredictMatch
 from .validation import (
     BBOX_COLS,
@@ -81,28 +80,26 @@ def evaluate_fixed(
         strategy=matching_strategy,
         split_image_names=image_names,
     )
-    normalized = dict(thresholds)
-    sliced = slice_by_conf(unfiltered_matches, classes, normalized)
-    metrics = compute_metrics_from_matches(sliced, classes, normalized)
-    observations = _compute_map_with_observations(
-        truth.dropna(subset=BBOX_COLS),
-        ap_preds,
-        metrics,
-        image_names,
-        ap_method,
-        matching_strategy,
+    scored = score_population(
+        unfiltered_matches,
+        classes,
+        dict(thresholds),
+        ap_truth=truth.dropna(subset=BBOX_COLS),
+        ap_predictions=ap_preds,
+        images=image_names,
+        method=ap_method,
+        strategy=matching_strategy,
     )
-    cm, labels = get_confusion_matrix(sliced, classes)
-    gt_status, pred_status = _statuses(truth, predictions, classes, sliced)
+    gt_status, pred_status = _statuses(truth, predictions, classes, scored.matches)
     return FixedEvaluationResult(
-        metrics=metrics,
-        matches=sliced,
+        metrics=scored.metrics,
+        matches=scored.matches,
         unfiltered_matches=unfiltered_matches,
-        cm=cm,
-        class_labels=labels,
+        cm=scored.cm,
+        class_labels=scored.labels,
         gt_status=gt_status,
         pred_status=pred_status,
-        pr_curves=_ordered_observations(observations, classes, ap_method),
+        pr_curves=_ordered_observations(scored.observations, classes, ap_method),
     )
 
 

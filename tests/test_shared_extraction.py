@@ -305,3 +305,17 @@ def test_paired_ignores_outside_split_in_each_hypothesis() -> None:
     expected = compare_paired(*(frame[frame.image_name.isin(scope)] for frame in frames), scope, **params)
     actual = compare_paired(*frames, scope, **params)
     assert actual.model_dump_json() == expected.model_dump_json()
+
+
+def test_duplicate_policy_is_explicit_per_api(tiny_dataset) -> None:
+    from digital_metrics import Evaluation, prepare_evaluation
+
+    gt, predictions = tiny_dataset
+    truth = gt.iloc[[0, 0, 0]].reset_index(drop=True)
+    truth["instance_label"] = ["car", "truck", "car"]
+    empty = predictions.iloc[:0]
+    stateful = Evaluation(empty, truth, preprocess=True)
+    assert stateful.split_df["instance_label"].tolist() == ["car", "truck"]
+    frames = prepare_evaluation(truth, empty, images=["img1"], deduplicate=True)
+    assert frames.ground_truth["instance_label"].tolist() == ["car"]
+    assert frames.excluded_ground_truth == {"gt:1": "duplicate_ground_truth", "gt:2": "duplicate_ground_truth"}

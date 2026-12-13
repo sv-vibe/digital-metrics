@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("ultralytics")
 
-from digital_metrics import YoloMetrics, compute_ultralytics_metrics  # noqa: E402
+from digital_metrics import DetectionMetrics, compute_ultralytics_metrics  # noqa: E402
 
 _GT_COLS = ["image_name", "instance_label", "bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]
 _PRED_COLS = [
@@ -32,7 +32,7 @@ def test_returns_yolometrics_for_each_gt_class(
 
     assert set(result) == {"class_a", "class_b", "class_c"}
     for m in result.values():
-        assert isinstance(m, YoloMetrics)
+        assert isinstance(m, DetectionMetrics)
         for v in (m.precision, m.recall, m.f1, m.ap50, m.ap75, m.ap50_95):
             assert 0.0 <= v <= 1.0
 

@@ -36,11 +36,6 @@ from ..types import DetectionMetrics
 from ..validation import BBOX_COLS, drop_na_labels
 from .operating_points import calibrate_raw, complete_counts, prepare_inputs
 
-# Backward-compatible alias: the YOLO-exact path historically returned its own
-# ``YoloMetrics`` model. It now shares the common :class:`DetectionMetrics`
-# schema (same fields) so both backends return identical objects.
-YoloMetrics = DetectionMetrics
-
 # Ten IoU thresholds, exactly as Ultralytics val (torch.linspace(0.5, 0.95, 10)).
 _IOUV: npt.NDArray[np.float64] = np.linspace(0.5, 0.95, 10)
 _IOU75_COL = 5  # _IOUV[5] == 0.75
