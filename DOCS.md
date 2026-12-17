@@ -25,7 +25,7 @@ for that API: [docs/shared-evaluation.md](docs/shared-evaluation.md).
 ```
 src/digital_metrics/
   __init__.py      flat public API          types.py      PredictMatch, Metrics, DetectionMetrics
-  ci.py            Wilson interval          validation.py validate_dataframes (columns, labels, boxes)
+  ci.py            Wilson interval          validation.py shared table contracts and metric options
   translit.py      Cyrillic->Latin schemes, restore_labels
   grouping.py      image_row_indices (per-image row grouping)
   config.py        ScoringConfig / PreprocessConfig / InferenceConfig
@@ -71,6 +71,17 @@ Scripts: `eval.py` (end-to-end on fixtures), `eval_identity.py` (preds == GT -> 
 Shared: `image_name` (str), `instance_label` (str), `bbox_x_tl`, `bbox_y_tl`, `bbox_x_br`,
 `bbox_y_br` (float). GT only: `split`; `image_path` (only for `predict_to_dataframe`);
 `image_width`, `image_height` (only when `skip_cohen_kappa=False`). Predictions only: `confidence` in [0,1].
+
+The Pandera profiles in `detection-dataset-contract` own CSV decoding, occurrence identity,
+box geometry and float32 confidence checks. CSV identifiers such as `NA` and `001` stay literal.
+Missing labels represent empty images only when every coordinate is empty. Raw preparation
+records invalid prediction geometry against its source ID. A missing label or invalid
+confidence still fails the whole input, even on an excluded prediction.
+
+`prepare_evaluation` validates before filtering. `calibrate_population` validates all supplied
+predictions before matching the selected calibration images. `evaluate_fixed` takes one
+validated snapshot per distinct input population and shares it between matching and AP.
+Each public call checks its current inputs because callers can change DataFrames between calls.
 
 ## Metric internals
 

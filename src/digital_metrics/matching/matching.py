@@ -71,6 +71,17 @@ def match_boxes(
     validate_matching_strategy(strategy)
     preds_df = preds_df.assign(confidence=validated_prediction_scores(preds_df, gt_df))
     gt_df, preds_df, split_image_names = normalize_scoped_image_ids(gt_df, preds_df, split_image_names)
+    return _match_validated(gt_df, preds_df, iou_threshold, strategy, split_image_names)
+
+
+def _match_validated(
+    gt_df: pd.DataFrame,
+    preds_df: pd.DataFrame,
+    iou_threshold: float,
+    strategy: MatchingStrategy,
+    split_image_names: list[str] | None,
+) -> dict[str, list[PredictMatch]]:
+    """Match normalized populations with validated indices and float32 confidence."""
     matches: dict[str, list[PredictMatch]] = {}
     preds_df, all_images = _resolve_matching_scope(gt_df, preds_df, split_image_names)
 

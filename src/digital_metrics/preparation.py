@@ -5,8 +5,9 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-import numpy as np
 import pandas as pd
+from detection_dataset_contract.evaluation import assign_source_ids as assign_source_ids
+from detection_dataset_contract.evaluation import prepare_scoring_rows, validate_split_membership
 
 from .calibration import ConfidenceCalibrator
 from .matching import MatchingStrategy, compute_iou_matrix, find_duplicates_bboxes, match_boxes
@@ -15,9 +16,7 @@ from .scoring import ConfidenceOptimization
 from .validation import (
     BBOX_COLS,
     normalize_image_ids,
-    validate_iou,
     validate_option,
-    validated_prediction_scores,
 )
 
 
@@ -37,61 +36,6 @@ class PreparedEvaluation:
     @property
     def reason_counts(self) -> dict[str, int]:
         return dict(Counter((*self.excluded_ground_truth.values(), *self.excluded_predictions.values())))
-
-
-def assign_source_ids(frame: pd.DataFrame, *, row_type: Literal["ground_truth", "prediction"]) -> pd.DataFrame:
-    """Keep supplied occurrence IDs or assign stable positional IDs before scoping."""
-    result = frame.copy()
-    if "source_row_id" in result:
-        ids = result["source_row_id"]
-        if ids.isna().any() or ids.astype(str).duplicated().any():
-            raise ValueError("source_row_id must be unique and nonmissing")
-        result["source_row_id"] = ids.astype(str)
-    else:
-        prefix = "gt" if row_type == "ground_truth" else "pred"
-        result["source_row_id"] = [f"{prefix}:{n}" for n in range(len(result))]
-    if "object_id" not in result:
-        result["object_id"] = result["source_row_id"]
-    return result
-
-
-def _prediction_geometry(predictions: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, str]]:
-    boxes = predictions[BBOX_COLS]
-    # Classify a literal 'nan' or infinity as nonfinite. Invalid text gets a
-    # separate reason even when another coordinate on that row is nonfinite.
-    nonnumeric = np.zeros(len(boxes), dtype=bool)
-    try:
-        values = boxes.to_numpy(dtype=float, na_value=np.nan)
-    except (ValueError, TypeError):
-        values = np.full(boxes.shape, np.nan)
-        for i, row in enumerate(boxes.itertuples(index=False, name=None)):
-            for j, value in enumerate(row):
-                try:
-                    values[i, j] = float(value)
-                except (ValueError, TypeError):
-                    nonnumeric[i] = True
-    reasons = np.select(
-        [
-            boxes.isna().any(axis=1).to_numpy(),
-            nonnumeric,
-            ~np.isfinite(values).all(axis=1),
-            (values[:, 2:] < values[:, :2]).any(axis=1),
-            (values[:, 2:] == values[:, :2]).any(axis=1),
-        ],
-        ["missing", "nonnumeric", "nonfinite", "reversed_corners", "zero_area"],
-        default="",
-    )
-    invalid = reasons != ""
-    # Mask recoverable geometry while checking labels and confidences on every
-    # source row. An invalid box must never conceal a hard validation failure.
-    values = values.copy()
-    values[invalid] = (0, 0, 1, 1)
-    numeric = predictions.assign(**{col: values[:, i] for i, col in enumerate(BBOX_COLS)})
-    excluded = {
-        str(key): f"invalid_geometry:{reason}"
-        for key, reason in zip(predictions["source_row_id"][invalid], reasons[invalid], strict=True)
-    }
-    return numeric, excluded
 
 
 def duplicate_indices(rows: pd.DataFrame, *, group_by: list[str]) -> list[Hashable]:
@@ -133,21 +77,16 @@ def prepare_evaluation(
     if scope["image_name"].duplicated().any():
         raise ValueError("Image scope must contain distinct image names")
     if "split" in src_gt:
-        val = set(src_gt.loc[src_gt["split"] == "val", "image_name"])
-        test = set(src_gt.loc[src_gt["split"] == "test", "image_name"])
-        if val & test:
-            raise ValueError(f"Validation and test images overlap: {sorted(val & test)}")
+        validate_split_membership(src_gt)
     src_gt = src_gt.reset_index(drop=True)
     src_preds = src_preds.reset_index(drop=True)
-    numeric, excluded_preds = _prediction_geometry(src_preds)
-    numeric["confidence"] = validated_prediction_scores(numeric, src_gt)
-    ap_preds = numeric[~numeric["source_row_id"].isin(excluded_preds)].copy()
+    ap_preds, excluded_preds = prepare_scoring_rows(src_preds, src_gt)
     processor = PredictionPreprocessor(
         conf_threshold=conf_threshold,
         nms_containment_threshold=nms_containment_threshold,
         nms_iou_threshold=nms_iou_threshold,
     )
-    prepared_preds = processor.process(ap_preds).reset_index(drop=True)
+    prepared_preds = processor._process_validated(ap_preds, ap_preds["confidence"].to_numpy()).reset_index(drop=True)
     for source_id in ap_preds.loc[~ap_preds["source_row_id"].isin(prepared_preds["source_row_id"]), "source_row_id"]:
         excluded_preds[source_id] = "prediction_preprocessing"
 
@@ -192,22 +131,42 @@ def calibrate_frames(
     confidence_optimization: ConfidenceOptimization = "per_class",
 ) -> dict[str, float]:
     """Fit thresholds once using only the supplied calibration population."""
-    validate_iou(iou_threshold)
-    validate_option("matching_strategy", matching_strategy, ("greedy", "iou_prior", "hungarian"))
-    validate_option("confidence_optimization", confidence_optimization, ("per_class", "global"))
     scope = set(prepared.images)
     if not scope or len(scope) != len(prepared.images) or scope != set(prepared.source_ground_truth["image_name"]):
         raise ValueError("Calibration image scope must match its source ground-truth population")
-    if prepared.ground_truth.empty or any(
-        not frame["image_name"].isin(scope).all() for frame in (prepared.ground_truth, prepared.predictions)
-    ):
+    if not prepared.predictions["image_name"].isin(scope).all():
         raise ValueError("Calibration requires prepared ground truth and predictions in its image scope")
-    matches = match_boxes(
+    return calibrate_population(
         prepared.ground_truth,
         prepared.predictions,
+        images=prepared.images,
+        classes=classes,
+        iou_threshold=iou_threshold,
+        matching_strategy=matching_strategy,
+        confidence_optimization=confidence_optimization,
+    )
+
+
+def calibrate_population(
+    ground_truth: pd.DataFrame,
+    predictions: pd.DataFrame,
+    *,
+    images: list[str],
+    classes: Sequence[str],
+    iou_threshold: float,
+    matching_strategy: MatchingStrategy,
+    confidence_optimization: ConfidenceOptimization,
+) -> dict[str, float]:
+    """Validate all predictions at matching entry, then restrict matching to calibration images."""
+    if ground_truth.empty or not ground_truth["image_name"].isin(images).all():
+        raise ValueError("Calibration requires prepared ground truth and predictions in its image scope")
+    validate_option("confidence_optimization", confidence_optimization, ("per_class", "global"))
+    matches = match_boxes(
+        ground_truth,
+        predictions,
         iou_threshold,
         strategy=matching_strategy,
-        split_image_names=prepared.images,
+        split_image_names=images,
     )
     return ConfidenceCalibrator(
         classes=list(classes),

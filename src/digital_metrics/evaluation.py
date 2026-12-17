@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from detection_dataset_contract.tables import detection_csv_options
 from loguru import logger
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -28,20 +29,8 @@ from .validation import (
     validate_dataframes,
     validate_split,
     validate_split_ownership,
+    validated_prediction_scores,
 )
-
-
-def _read_evaluation_csv(path: str) -> pd.DataFrame:
-    identifiers = ("image_name", "instance_label", "image_path", "split")
-    frame = pd.read_csv(path, dtype=dict.fromkeys(identifiers, str))
-    # Pandas treats literal identifiers such as "NA" and "NULL" as missing.
-    # Re-read only ambiguous columns, keeping normal numeric inference elsewhere.
-    ambiguous = [name for name in identifiers if name in frame and frame[name].hasnans]
-    if ambiguous:
-        frame[ambiguous] = pd.read_csv(path, usecols=ambiguous, dtype=str, keep_default_na=False, na_values=[""])[
-            ambiguous
-        ]
-    return frame
 
 
 def _local_weights_version(weights: str) -> tuple[int, int, int, int, int] | None:
@@ -167,9 +156,9 @@ class Evaluation:
         self.suffix = "default"
 
         if isinstance(preds_df, str):
-            preds_df = _read_evaluation_csv(preds_df)
+            preds_df = pd.read_csv(preds_df, **detection_csv_options())
         if isinstance(split_df, str):
-            split_df = _read_evaluation_csv(split_df)
+            split_df = pd.read_csv(split_df, **detection_csv_options())
 
         # A grouped config, when provided, supplies its whole group and takes
         # precedence over the corresponding flat kwargs (which set the defaults).
@@ -209,7 +198,7 @@ class Evaluation:
             # Placeholder until predictions are generated (predict_to_dataframe).
             preds_df = pd.DataFrame(columns=sorted(REQUIRED_COLS_PREDS))
 
-        validate_dataframes(preds_df, split_df)
+        scores = validated_prediction_scores(preds_df, split_df)
         self.split_df: pd.DataFrame
         self.preds_df: pd.DataFrame
         self.split_df, self.preds_df = normalize_image_ids(split_df, preds_df)
@@ -274,7 +263,7 @@ class Evaluation:
         if preprocessing.dedup_gt:
             self._preprocess()
         if self._preprocessor.enabled:
-            self.preds_df = self._preprocessor.process(self.preds_df)
+            self.preds_df = self._preprocessor._process_validated(self.preds_df, scores)
 
     def _preprocess(self) -> None:
         """Remove duplicate GT boxes (based on near-identical IoU)."""

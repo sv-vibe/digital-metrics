@@ -23,7 +23,13 @@ from .evaluation import Evaluation
 from .evidence import DetectionEvidence, Relationship, project_evidence
 from .fixed import FixedEvaluationResult, evaluate_fixed
 from .matching import MatchingStrategy
-from .preparation import PreparedEvaluation, assign_source_ids, calibrate_frames, prepare_evaluation
+from .preparation import (
+    PreparedEvaluation,
+    assign_source_ids,
+    calibrate_frames,
+    calibrate_population,
+    prepare_evaluation,
+)
 from .protocol import ClassCounts, ComparisonTables, ScoredOutcome, compare_outcomes
 from .reporting import RenderedEvaluation, RenderedPlot, render_evaluation
 from .scoring import APMethod, ConfidenceOptimization, PRObservation, build_pr_observations
@@ -62,6 +68,7 @@ __all__ = [
     "assign_source_ids",
     "prepare_evaluation",
     "calibrate_frames",
+    "calibrate_population",
     "DetectionEvidence",
     "Relationship",
     "project_evidence",

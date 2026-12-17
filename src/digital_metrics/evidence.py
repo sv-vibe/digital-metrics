@@ -7,6 +7,7 @@ from typing import TypedDict
 
 import numpy as np
 import pandas as pd
+from detection_dataset_contract.evaluation import valid_source_ids
 
 from .fixed import FixedEvaluationResult
 from .preparation import PreparedEvaluation
@@ -40,7 +41,7 @@ class DetectionEvidence:
 def _mapping(prepared: pd.DataFrame, source: pd.DataFrame) -> dict[Hashable, str]:
     validate_row_index(prepared.index, "Prepared")
     ids = prepared["source_row_id"]
-    if ids.isna().any() or ids.duplicated().any() or not ids.isin(source["source_row_id"]).all():
+    if not valid_source_ids(ids) or not ids.isin(source["source_row_id"]).all():
         raise ValueError("Prepared source_row_id must identify distinct source occurrences")
     return ids.to_dict()
 

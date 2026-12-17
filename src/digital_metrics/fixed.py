@@ -7,16 +7,16 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from .matching import MatchingStrategy, match_boxes
-from .scoring import APMethod, score_population
+from .matching import MatchingStrategy
+from .matching.matching import _match_validated
+from .scoring import APMethod
 from .scoring.ap import PRObservation, _ordered_observations
+from .scoring.population import _score_validated_population, _scoring_frames
 from .types import Metrics, PredictMatch
 from .validation import (
     BBOX_COLS,
     in_unit_interval,
-    normalize_image_ids,
     validate_ap_method,
-    validate_dataframes,
     validate_iou,
     validate_matching_strategy,
 )
@@ -65,27 +65,23 @@ def evaluate_fixed(
     for name, threshold in thresholds.items():
         if not in_unit_interval(threshold):
             raise ValueError(f"Threshold for {name!r} must be finite and in [0, 1]")
-    validate_dataframes(prepared_predictions, gt_df)
-    validate_dataframes(ap_predictions, gt_df)
-    scope = pd.DataFrame(
-        {"image_name": (gt_df["image_name"].unique().tolist() if split_image_names is None else split_image_names)}
-    )
-    truth, predictions, ap_preds, scope = normalize_image_ids(gt_df, prepared_predictions, ap_predictions, scope)
-    image_names = scope["image_name"].tolist()
-    truth = truth[truth["image_name"].isin(image_names)]
-    unfiltered_matches = match_boxes(
+    frames = _scoring_frames(gt_df, prepared_predictions, ap_predictions, split_image_names)
+    image_names = frames.images
+    truth = frames.truth[frames.truth["image_name"].isin(image_names)]
+    predictions = frames.predictions
+    unfiltered_matches = _match_validated(
         truth,
         predictions,
         iou_threshold,
         strategy=matching_strategy,
         split_image_names=image_names,
     )
-    scored = score_population(
+    scored = _score_validated_population(
         unfiltered_matches,
         classes,
         dict(thresholds),
         ap_truth=truth.dropna(subset=BBOX_COLS),
-        ap_predictions=ap_preds,
+        ap_predictions=frames.ranking,
         images=image_names,
         method=ap_method,
         strategy=matching_strategy,

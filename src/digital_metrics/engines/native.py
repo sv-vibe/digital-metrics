@@ -5,13 +5,13 @@ from loguru import logger
 from tqdm import tqdm
 
 from ..calibration import ConfidenceCalibrator
-from ..matching import MatchingStrategy, match_boxes
-from ..scoring import APMethod, compute_kappa, score_population
+from ..matching import MatchingStrategy
+from ..matching.matching import _match_validated
+from ..scoring import APMethod, compute_kappa
+from ..scoring.population import _score_validated_population, _scoring_frames
 from ..types import Metrics
-from ..validation import validate_dataframes
+from ..validation import BBOX_COLS, validate_ap_method, validate_iou, validate_matching_strategy
 from .base import EvaluationResult, ScoringInputs
-
-_BBOX_COLS = ["bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]
 
 
 class NativeEngine:
@@ -41,14 +41,16 @@ class NativeEngine:
     def run(self, inputs: ScoringInputs) -> EvaluationResult:
         gt_df = inputs.gt_df
         preds_df = inputs.preds_df
-        validate_dataframes(preds_df, gt_df)
-
-        split_image_names = gt_df["image_name"].unique().tolist()
+        validate_iou(self._iou_threshold)
+        validate_matching_strategy(self._matching_strategy)
+        validate_ap_method(self._ap_method)
+        frames = _scoring_frames(gt_df, preds_df, inputs.raw_preds_df, None)
+        split_image_names = frames.images
 
         logger.info("Matching boxes...")
-        matches = match_boxes(
-            gt_df,
-            preds_df,
+        matches = _match_validated(
+            frames.truth,
+            frames.predictions,
             self._iou_threshold,
             strategy=self._matching_strategy,
             split_image_names=split_image_names,
@@ -65,12 +67,12 @@ class NativeEngine:
             best_confidences = self._calibrator.find_from_matches(matches)
             logger.info("Best thresholds found.")
 
-        scored = score_population(
+        scored = _score_validated_population(
             matches,
             self._classes,
             best_confidences,
-            ap_truth=gt_df,
-            ap_predictions=inputs.raw_preds_df,
+            ap_truth=frames.truth,
+            ap_predictions=frames.ranking,
             images=split_image_names,
             method=self._ap_method,
             strategy=self._matching_strategy,
@@ -118,8 +120,8 @@ class NativeEngine:
                 gt_boxes = class_gt[class_gt["image_name"] == image_name]
                 pred_boxes = preds_gt[preds_gt["image_name"] == image_name]
                 # Plain (n, 4) arrays: compute_kappa indexes each box positionally.
-                gt_box_list = gt_boxes[_BBOX_COLS].to_numpy(np.float64)
-                pred_box_list = pred_boxes[_BBOX_COLS].to_numpy(np.float64)
+                gt_box_list = gt_boxes[BBOX_COLS].to_numpy(np.float64)
+                pred_box_list = pred_boxes[BBOX_COLS].to_numpy(np.float64)
                 # Use this image's own dimensions, not the first image's.
                 kappa = compute_kappa(
                     gt_box_list,
