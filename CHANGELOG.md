@@ -22,7 +22,6 @@ in `docs/changelog-history.md`.
 
 - **metrics**: exclude undefined values from public tracking means (#40) (`8a72cbf`)
 
-
 ### Build System
 
 - replace the release wrappers with prek hooks and direct semantic-release (#52) (`ff13920`)
@@ -33,12 +32,9 @@ in `docs/changelog-history.md`.
 
   Refs #52
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
-
 - **lint**: enforce runtime-evaluated annotations (#54) (`027a7a3`)
 
 - **lint**: enforce runtime-evaluated annotations (`027a7a3`)
-
 
 ### Code Style
 
@@ -48,9 +44,6 @@ in `docs/changelog-history.md`.
 
   Refs #52
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
-
-
 ### Continuous Integration
 
 - release with semantic-release directly
@@ -59,16 +52,11 @@ in `docs/changelog-history.md`.
 
   Refs #52
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
-
 - drop the installed-wheel check from the PyPI workflow
 
   twine check --strict and the file-name assertion stay.
 
   Refs #52
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
-
 
 ### Documentation
 
@@ -78,14 +66,9 @@ in `docs/changelog-history.md`.
 
   Refs #52
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
   ---------
 
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
-
 - remove verified duplicate and obsolete agent guidance (`027a7a3`)
-
 
 ### Testing
 
@@ -94,8 +77,6 @@ in `docs/changelog-history.md`.
   It parsed seven source files to forbid three imports. The core install has none of the three packages, so the test suite already fails on such an import.
 
   Refs #52
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`ff13920`)
 
 ## v0.12.2 (2026-12-11)
 
@@ -106,7 +87,6 @@ in `docs/changelog-history.md`.
 - **evaluation**: preserve scoped evidence, inference settings and validator semantics (`dfa4ce1`)
 
 - **inference**: invalidate cached predictions when local weights change (`dfa4ce1`)
-
 
 ### Chores
 
@@ -272,8 +252,7 @@ updated-dependencies:
 
   Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`317c0cf`)
 
-- drop redundant CLAUDE.md stub (`1a2faa9`)
-
+- drop redundant AGENTS.md stub (`1a2faa9`)
 
 ### Documentation
 
@@ -287,13 +266,11 @@ updated-dependencies:
 
   Bypass proof for the deploy-key release. (`dedce5e`)
 
-
 ### Continuous Integration
 
 - push the release with the deploy key and add dependabot
 
   Deploy-key release, Dependabot. (`90dd05e`)
-
 
 ### Documentation
 
@@ -309,20 +286,13 @@ updated-dependencies:
 
   scripts/check_wheel.sh builds the sdist and the wheel built from it (or takes a single wheel from a directory), installs the wheel without extras on the lowest and the highest supported Python, runs uv pip check, imports every module, runs one evaluation with a hand-computed result and an Excel dashboard, and asserts the PyPI metadata: name, licence file, no e-mail, no relative link, mermaid fence or GitHub-page image in the description, no direct reference.
 
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`28671a1`)
-
-
 ### Continuous Integration
 
 - set GH_REPO for the PyPI dispatch step
 
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`434d63b`)
-
 - upload each release to PyPI
 
   pypi.yml builds the tag, accepts only a release commit on main, checks the files with twine and scripts/check_wheel.sh, and uploads them in a separate job that holds only id-token: write and uses Trusted Publishing. The release job starts it with workflow_dispatch for a tag that appeared at HEAD during the run and exists on the remote, because a tag pushed with GITHUB_TOKEN starts no workflow.
-
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`e31d61c`)
 
 - **release**: trigger the release on push to main
 
@@ -330,20 +300,13 @@ updated-dependencies:
 
   Refs #41
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`3f3ef6a`)
-
-
 ### Documentation
 
 - say a re-run uses the workflow file of the original run
 
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`0320e92`)
-
 - record how a release reaches PyPI
 
   Describe the upload workflow, that no PyPI token is stored, how the release job finds the tag to upload, and the recovery steps. Add the contributor rule to run scripts/check_wheel.sh after changing the README, the packaging tables or the script.
-
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`668a627`)
 
 - point repository references at sv-vibe/digital-metrics
 
@@ -353,16 +316,11 @@ updated-dependencies:
 
   Refs #43
 
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> (`26889ac`)
-
-
 ### Features
 
 - make digital-metrics installable from PyPI
 
   Add the MIT LICENSE and declare it with a PEP 639 expression, drop the licence classifier and the author e-mail, add project URLs and classifiers, build the PyPI description from README.md with hatch-fancy-pypi-readme so relative links point at the release tag, and limit the sdist to the package, README, changelog and pyproject.toml. Install instructions name the PyPI package instead of a Git URL.
-
-  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> (`cb93e0e`)
 
 ## v0.11.0 (2026-12-02)
 
@@ -372,9 +330,7 @@ updated-dependencies:
 
   Raise requires-python to >=3.12, list Python 3.12, 3.13 and 3.14, and make the local gate run on the minimum with .python-version and mypy python_version. Raise the numpy, pandas, scipy, scikit-learn, matplotlib and pydantic floors to the lowest versions that ship wheels for Python 3.12.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`036ef7d`)
   **Breaking change:** Python 3.11 is no longer supported; the minimum versions of numpy (1.26.0), pandas (2.1.1), scipy (1.11.2), scikit-learn (1.3.1), matplotlib (3.7.3) and pydantic (2.0.2) are higher.
-
 
 ### Chores
 
@@ -388,7 +344,6 @@ updated-dependencies:
 
   (cherry picked from commit 0b394c33fc2d5635f8d981808ab03cdfb3bb2022) (`55274e4`)
 
-
 ### Code Style
 
 - apply Ruff formatting
@@ -397,14 +352,11 @@ updated-dependencies:
 
   Reproduced by running `ruff format .` on this repository's tree, which also covers the modules added after v0.7.0. (`37d7489`)
 
-
 ### Documentation
 
 - align agent instructions with this repository's contracts and workflow
 
   The cherry-picked AGENTS.md and DOCS.md described the fork at 0.7.0. Name the canonical repository, document the automatic release on merge, add the modules and exports from 0.8.0-0.10.0 and the float32 confidence contract, and point the history note at the commit that still holds the uncompressed documents.
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`e759a6a`)
 
 - move issue tracking to GitHub (BuckanovNikita/digital-metrics#6)
 
@@ -416,21 +368,11 @@ updated-dependencies:
 
   Fold fork-only agent, tracker, development and infrastructure docs into AGENTS.md and DOCS.md, drop the fork-added hook verification section of docs/local-release.md and repoint one code comment (SIP-159).
 
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4mbyqn8ycwqe5z2khR (`4af7500`)
-
 - restore the upstream-owned local release guide
 
   docs/local-release.md exists in the upstream tree, so the fork rule for this task leaves it untouched. Refs SIP-159.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4mbyqn8ycwqe5z2khR
-
   ---------
-
-  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com> (cherry picked from commit d6d43fbdbfd4d34e56442e3f3fe24cd60d3098c1) (`4af7500`)
 
 - **workflow**: adopt Linear and human-merged GitHub PRs (SIP-106) (BuckanovNikita/digital-metrics#1) (`df6b1e1`)
 
@@ -438,80 +380,43 @@ updated-dependencies:
 
   Add the base tracker guidance: Linear team SIP, project digital-metrics, owns planning and status; GitHub PRs own review and delivery; agents push task branches and open PRs, humans merge. Point AGENTS.md at the guidance.
 
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4jmsMbXU7kn5iQCfD7 (`df6b1e1`)
-
 - **workflow**: close the independent review's findings (SIP-106)
 
   Restore the rule that lets dependent tickets share a branch, let work that changes no files complete, name who moves a merged issue to Done, list the Triage state, map the category roles to the team's existing labels, and use the heading the setup skill looks for.
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4jmsMbXU7kn5iQCfD7 (`df6b1e1`)
 
 - **workflow**: close the second review's findings (SIP-106)
 
   Name the release procedure as the exception to the rule about main, and require a Conventional Commit PR title because releases are computed from commit subjects.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4jmsMbXU7kn5iQCfD7
-
   ---------
-
-  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com> (cherry picked from commit 2a3bd545bd69095c5cc9c63adb55176c1a0fab51) (`df6b1e1`)
 
 - update host access rule in infrastructure migration notice
 
   Wildcard name lookup was probed and dropped. A project reaches its own services with kubectl port-forward; only the dedicated services have host names.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4i97z2TUYhvraSHe4J (cherry picked from commit 25691bddfe78a94609502ec332fc296196888188) (`e11952c`)
-
 - add infrastructure migration notice
 
   The shared k8s-infra development stands are being removed. This file records what stops working here and the one-time migration this repository must do; it is deleted once the migration is complete.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4i97z2TUYhvraSHe4J (cherry picked from commit 59db294d3beb357b40a91d337b2d9f0db64658d7) (`29b6cbe`)
-
 - **agents**: drop trailing blank line in metric internals
 
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4itbtKDne2BEZLVEAw (cherry picked from commit 676c4d6166356499bac0f1a66557ca0319888cab) (`9b77696`)
-
 - **agents**: refactor agent instructions and skills to current best practices
 
-  Restructure AGENTS.md/CLAUDE.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
+  Restructure AGENTS.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
 
   Staged only; applied later by the hash-locked rollout.
 
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4itbtKDne2BEZLVEAw (cherry picked from commit 3f33c3f0fd43187d2d2170ff050099ac7ba359e0) (`3c831ec`)
-
 - **agents**: refactor agent instructions and skills to current best practices
 
-  Restructure AGENTS.md/CLAUDE.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
+  Restructure AGENTS.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
 
   Staged only; applied later by the hash-locked rollout.
-
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_016WEx4itbtKDne2BEZLVEAw (cherry picked from commit 09447d075cc15e25cf8ce40d8681f57377950103) (`48e7049`)
-
 
 ### Refactoring
 
 - use Python 3.12 type statements and drop postponed annotations
 
   Private aliases become type statements; public Literal aliases stay plain assignments so typing.get_args keeps working on them. Remove the remaining from __future__ import annotations lines.
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`0b28a7c`)
 
 - drop duplicated code, no-op casts and tooling tests from 0.6.0–0.7.0 (BuckanovNikita/digital-metrics#7) (BuckanovNikita/digital-metrics#8) (`c7d07d2`)
 
@@ -527,8 +432,6 @@ updated-dependencies:
 - Shared option/unit-interval validators replace repeated literals; drop
   no-op numeric casts.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`c7d07d2`)
-
 - share reporting names, Wilson interval and mask helpers
 
   - One artifact-name table and CI metric tuple serve get_dashboards and
@@ -541,20 +444,13 @@ updated-dependencies:
 - compute_kappa rasterizes both box sets through one helper; drop index and
   count casts that were no-ops.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`c7d07d2`)
-
 - keep threshold and artifact-key checks byte-compatible
 
   Restore the numpy finiteness predicate for backend thresholds and check unknown artifact keys before building paths, so out-of-contract inputs fail exactly as before; make the shared Wilson helper private.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-
   ---------
 
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com> (cherry picked from commit f6d19c2cc0d278db3566be6e96a0f8796c9fb736)
-
   Re-derived on this repository's code, which validates and converts confidence to float32 in one step: the prediction-only validator returns those scores, and the AP kernel keeps validating its inputs, so that part of the original change is left out. (`c7d07d2`)
-
 
 ### Testing
 
@@ -562,13 +458,9 @@ updated-dependencies:
 
   Remove cases passing strings outside Literal aliases, assertions on annotated return types, the test of the boundary test's own helper and the Markdown link check; the runtime guards and the library-boundary test stay.
 
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`c7d07d2`)
-
 - remove the release-helper suite that exercised external tools
 
   tests/test_local_release.py drove git, uv, Python Semantic Release and prek through scripts/local_release.py and covered no product code. Drop it with its only-used dev dependency (pyyaml) and update the agent instructions; prek stays because local_release.py calls it at runtime.
-
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com> (`c7d07d2`)
 
 ## v0.10.0 (2026-12-02)
 
@@ -582,7 +474,6 @@ updated-dependencies:
 
 - **scoring**: validate observed float32 scores and match updates (`72f4e79`)
 
-
 ### Features
 
 - score prediction confidence as float32 (`6f9ef2c`)
@@ -594,7 +485,6 @@ updated-dependencies:
 - compare compact confidence scores at exact precision (`e6b3b67`)
 
 - preserve multiprecision real confidence decisions (`a355666`)
-
 
 ### Continuous Integration
 
@@ -640,7 +530,6 @@ updated-dependencies:
 
 - release digital-metrics from main (`d38d7ac`)
 
-
 ### Features
 
 - expose source-level detection evidence and scored comparisons (`ce83f47`)
@@ -677,27 +566,17 @@ updated-dependencies:
 
   Bumps the version to 0.5.3 and records the change (plus the docs split) in the changelog.
 
-  Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_013fV16vTEe1KXS36uUShXV9 (`c571ec0`)
-
 - keep NA GT labels out of kappa and backends
 
   Empty images carry a placeholder GT row with a NA instance_label. That label still reached two paths the earlier fix missed: the Cohen's kappa loop indexed metrics[nan] (KeyError), and both external backends sorted it against the string labels (TypeError) before mapping it to a class index (NaN -> int64 cast).
 
   Add validation.drop_na_labels and call it in the backends after the image set is scoped, so an empty image stays in scope (its predictions still count as FPs) while its placeholder row is dropped; drop NA labels in the kappa loop too.
 
-  Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_014Kj2FFUaJPgYFYyFuBEdb2 (`8fb404c`)
-
 - ignore NA GT labels from empty-image rows
 
   Empty images carry a placeholder GT row with a NA instance_label. That label leaked into the GT class vocabulary, so label restoration crashed with AttributeError ('float' object has no attribute 'replace') and compute_map failed sorting None against str.
 
   Drop NA labels when building Evaluation.classes and compute_map's class list, and skip non-string entries in the translit helpers.
-
-  Co-Authored-By: Claude Opus 5 <noreply@anthropic.com> (`1914aad`)
 
 - manage ClearML task lifecycle for both entry points
 
@@ -712,9 +591,7 @@ updated-dependencies:
   started. Move an injected draft task to running on construction and mark
   it completed on close(), so its status reflects the run.
 
-  Add status-transition tests via the fake Task and document the context7 rule (consult up-to-date external-library docs) in CLAUDE.md. PATCH bump 0.3.1 -> 0.3.2.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`f02dc41`)
+  Add status-transition tests via the fake Task and document the context7 rule (consult up-to-date external-library docs) in AGENTS.md. PATCH bump 0.3.1 -> 0.3.2.
 
 - bound YOLO predict VRAM by chunking inference
 
@@ -724,10 +601,7 @@ updated-dependencies:
 
   Also add scripts/quickstart_from_weights.py onboarding example, document the memory levers, and add the missing ClearML section to both READMEs.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`9bc0b6c`)
-
 - increase version (`611a63e`)
-
 
 ### Chores
 
@@ -739,26 +613,19 @@ updated-dependencies:
   treated as untyped (4 errors → 0).
 - ruff lint: wrap over-length lines (test_ap.py via shared _GT_COLS/_PRED_COLS
   constants, eval_identity.py, sanity_corrupt_labels.py); exclude the vendored
-  Claude skill dirs (.agents/, agent/, .claude/) from linting.
+  Agent skill dirs (.agents/, agent/) from linting.
 - ruff format: reformat pre-existing drift (compare_backends, compare_ultralytics,
   plot_prf1_vs_map, test_nms).
 
   Now clean: `ruff check .`, `ruff format --check`, `mypy src/`. Suite: 166 passed, 5 skipped.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`689570f`)
-
 - **profiling**: add --gt/--preds/--only to profile_backends
 
   Let the profiler point at arbitrary GT/preds CSVs and run a subset of engines (e.g. --only ours) — used to profile the native backend on the larger 200k-row fixture. Defaults unchanged.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`7cf1cc5`)
-
 - **profiling**: add --calibrated mode to profile_backends
 
   Routes all three engines through Evaluation(backend=...) with calibration_split="val" (per-class) so the "calibrate on val, report on test" flow can be compared apples-to-apples. Default self-select mode is unchanged.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`c923441`)
-
 
 ### Documentation
 
@@ -766,15 +633,11 @@ updated-dependencies:
 
   Both READMEs had grown past 700 lines and mixed getting-started material with deep reference sections. Move each section verbatim into docs/ as paired EN/`.ru.md` topic files (getting-started, calibration, matching, preprocessing, transliteration, yolo-parity, backends, inference, outputs, tracking, api-reference, metrics-definitions), add docs index pages, and reduce the READMEs to intro, install, one quick-start snippet, a link list and the dev commands.
 
-  Intra-README anchor links are rewritten to the new file targets. The English metric-definitions page is built from CLAUDE.md, which was the only English source for that content.
+  Intra-README anchor links are rewritten to the new file targets. The English metric-definitions page is built from AGENTS.md, which was the only English source for that content.
 
   CHANGELOG.md reconstructs the release history from the pyproject version recorded at each commit, from 0.1.0 through 0.5.2.
 
-  Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
-
-  Claude-Session: https://claude.ai/code/session_013fV16vTEe1KXS36uUShXV9 (`af2cdcf`)
-
-- sync CLAUDE.md with actual modules, tests, scripts
+- sync AGENTS.md with actual modules, tests, scripts
 
   Audit fixes after the refactor/feature series:
 - add grouping.py to the module tree (was undocumented)
@@ -783,18 +646,13 @@ updated-dependencies:
 - complete two re-export summaries (matching: find_duplicates_bboxes;
   scoring: slice_by_conf)
 
-  READMEs verified accurate: config objects + torchmetrics calibration documented, no stale "not supported" claims; CLAUDE.md "exported from metrics" claims all match the real __all__.
+  READMEs verified accurate: config objects + torchmetrics calibration documented, no stale "not supported" claims; AGENTS.md "exported from metrics" claims all match the real __all__.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`7f56d4b`)
-
-- note calibration.py in CLAUDE.md project structure
+- note calibration.py in AGENTS.md project structure
 
   Reflect the ConfidenceCalibrator extraction in the module tree, the top-level-foundation description, and the test list.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`a533a3a`)
-
-- README.md, README.ru.md, CLAUDE.md updated for the new defaults, (`399d671`)
-
+- README.md, README.ru.md, AGENTS.md updated for the new defaults, (`399d671`)
 
 ### Features
 
@@ -808,29 +666,21 @@ updated-dependencies:
 
   Enabled per evaluation via transliterated_labels=True; it rewrites both preds_df and _raw_preds_df before scoring, so the native path and both external backends benefit.
 
-  Co-Authored-By: Claude Opus 5 <noreply@anthropic.com> (`e8cb398`)
-
 - add apply_thresholds option to get_dfs_visualization
 
   Fold the per-class best_confidences into the visualization annotation (mirroring slice_by_conf): predictions below their class threshold are typed "filtered", and a GT box detected only by such a filtered prediction turns "FN". Opt-in via apply_thresholds=False (default keeps the raw pre-threshold match types, so existing behavior is unchanged).
 
-  Bump 0.3.2 -> 0.4.0 (MINOR, new feature); update CLAUDE.md and both READMEs.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`3f85a4a`)
+  Bump 0.3.2 -> 0.4.0 (MINOR, new feature); update AGENTS.md and both READMEs.
 
 - add optional ClearML experiment tracking layer
 
   Standalone ClearMLTracker that mirrors a finished Evaluation into a ClearML Task: per-class + mean scalars, dashboard/CM/threshold artifacts, CI + confusion-matrix plots, and a loguru sink for run logs. Core evaluation code is untouched; clearml is a lazy optional extra imported only when the tracker creates its own task, so an injected task needs nothing installed.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`b28e2cf`)
 
 - warn and drop predictions of classes absent from GT
 
   Previously a prediction labelled with a class not present in the ground-truth vocabulary raised a ValueError, aborting evaluation. Metrics are only defined for ground-truth classes, so instead warn once (listing each unknown label and its prediction count) and drop those rows from both preds_df and _raw_preds_df before scoring.
 
   Centralised in Evaluation._drop_unknown_pred_classes so it applies uniformly to the native and both external backend paths; for the backends this also avoids feeding an out-of-vocabulary label into the label->index map (which silently produced a garbage index). validate_dataframes is now purely structural (columns + NA confidence).
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`190955e`)
 
 - torchmetrics backend calibration (calibrate on val, report on test)
 
@@ -845,11 +695,9 @@ updated-dependencies:
   it); _calibrate dispatches find_/compute_ by backend.
 - Export find_torchmetrics_confidence from metrics.
 
-  Tests: torch-free helper tests (synthetic pycocotools-shaped curves) + when-installed end-to-end calibration test; resolve-split test now parametrized over both backends. Docs updated in CLAUDE.md, README.md, README.ru.md.
+  Tests: torch-free helper tests (synthetic pycocotools-shaped curves) + when-installed end-to-end calibration test; resolve-split test now parametrized over both backends. Docs updated in AGENTS.md, README.md, README.ru.md.
 
   Note: torchmetrics is not installed in this env, so the end-to-end path is covered by the (skipped) when-installed test; the numeric helpers it relies on are fully unit-tested. Full suite: 166 passed, 5 skipped.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`a20aa80`)
 
 - optional grouped config objects for Evaluation (additive)
 
@@ -857,9 +705,7 @@ updated-dependencies:
 
   The constructor merges grouped-or-flat into the three configs and reads its instance state from them, so behaviour is unchanged for existing callers.
 
-  Adds tests/test_config.py (defaults mirror flat, grouped==flat behaviour, grouped precedence, config→instance-state mapping). Documents the option in CLAUDE.md, README.md and README.ru.md. Full suite: 159 passed, 5 skipped.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`4a1f00e`)
+  Adds tests/test_config.py (defaults mirror flat, grouped==flat behaviour, grouped precedence, config→instance-state mapping). Documents the option in AGENTS.md, README.md and README.ru.md. Full suite: 159 passed, 5 skipped.
 
 - unify Evaluation entry point (backends + confusion matrix + predict kwargs) and group modules into subpackages
 
@@ -881,13 +727,10 @@ updated-dependencies:
   backends/, inference/ subpackages; types.py, ci.py and evaluation.py stay
   top-level. Each subpackage re-exports its public names; the public
   `from metrics import ...` API is unchanged.
-- Docs updated: CLAUDE.md project structure + preserved API, README.md and
+- Docs updated: AGENTS.md project structure + preserved API, README.md and
   README.ru.md (backend section, predict splits, predict_kwargs).
 
   Tests: 117 passed, 6 skipped (optional ultralytics/torchmetrics extras).
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`985bd1b`)
-
 
 ### Performance Improvements
 
@@ -898,8 +741,6 @@ updated-dependencies:
   Behaviour-preserving: per-class mAP50/mAP50-95 are bit-identical on the fixture test split for both iou_prior and greedy (verified to 10 decimals via git-stash before/after). Native Evaluation on the fixture test split drops ~2.04s → ~0.97s wall (2.8x → 1.3x relative to the ultralytics backend), while still doing strictly more (matching + calibration + confusion matrix).
 
   Full suite: 166 passed, 5 skipped.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`c2bfe05`)
 
 - per-image numpy grouping + correctness fixes
 
@@ -929,20 +770,15 @@ updated-dependencies:
   (no confusion matrix) instead of AssertionError; drop the background bucket
   from the confusion candidates.
 
-  Docs: document image_width/image_height as optional GT columns (required only when skip_cohen_kappa=False) in the READMEs and CLAUDE.md. Add scripts/profile_backends.py (timing + cProfile across the three backends).
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`e907279`)
+  Docs: document image_width/image_height as optional GT columns (required only when skip_cohen_kappa=False) in the READMEs and AGENTS.md. Add scripts/profile_backends.py (timing + cProfile across the three backends).
 
 - replace per-image O(images*rows) pandas masking with single-pass groupby (`399d671`)
-
 
 ### Refactoring
 
 - rename import package metrics -> digital_metrics
 
-  Rename the source package directory src/metrics -> src/digital_metrics so the public import is `import digital_metrics` (the distribution was already named digital-metrics). Internal imports are relative and unchanged; updated all absolute imports in tests/ and scripts/, the hatch wheel package path, and docs (README, README.ru, CLAUDE.md). Bump version 0.1.0 -> 0.2.0.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`ce03ea7`)
+  Rename the source package directory src/metrics -> src/digital_metrics so the public import is `import digital_metrics` (the distribution was already named digital-metrics). Internal imports are relative and unchanged; updated all absolute imports in tests/ and scripts/, the hatch wheel package path, and docs (README, README.ru, AGENTS.md). Bump version 0.1.0 -> 0.2.0.
 
 - split scoring into Native/Backend engines behind Evaluation
 
@@ -955,23 +791,17 @@ updated-dependencies:
 
   Adds tests/test_engines.py (engine run result, resolve_calibration_split, Evaluation engine selection); test_evaluation_backend.py now exercises the adapter via BackendEngine. Full suite: 152 passed, 5 skipped.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`be08e32`)
-
 - extract PredictionPreprocessor from Evaluation
 
   Move the confidence-filter + custom-NMS step (_preprocess_preds and its three threshold attributes) into a pure PredictionPreprocessor in the preprocess subpackage. Evaluation builds one from its constructor thresholds and applies it (guarded by `.enabled`) in __init__ and predict_to_dataframe; public API and log messages are unchanged. evaluation.py drops to 820 lines.
 
   Adds tests/test_preprocessor.py (enabled flag, conf/NMS suppression, no-op pass-through, input not mutated). Evaluation-level coverage in test_nms.py exercises the delegation as a safety net.
 
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`799df08`)
-
 - extract ConfidenceCalibrator from Evaluation
 
   Move the confidence-calibration cluster (_calibrate, _find_confidences, _warn_if_thresholds_unoptimized, _calibration_gt) out of the 968-line Evaluation god object into a focused, config-only collaborator. Evaluation builds one at construction and delegates from _call and _calibrate_backend; public API is unchanged. evaluation.py drops to 853 lines.
 
   Adds tests/test_confidence_calibrator.py with direct unit coverage of the leak check, per_class/global dispatch, the unoptimized-threshold warning, and calibrate_native == find_from_matches parity.
-
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com> (`602a586`)
 
 ## [0.5.3] — 2026-08-24
 

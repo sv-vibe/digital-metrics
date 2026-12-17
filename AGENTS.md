@@ -147,7 +147,7 @@ prek run --stage pre-push --all-files    # the gate, read-only: every check and 
   may call only `uv` and `git`.
 - `scripts/eval.py` overwrites `fixtures/eval_*.csv/json`; it pins `greedy`/`continuous`, unlike the
   `Evaluation` defaults.
-- `ruff` excludes `.agents`, `agent`, `.claude`; pass `--force-exclude` when giving explicit paths.
+- `ruff` excludes `.agents` and `agent`; pass `--force-exclude` when giving explicit paths.
 - Live ClearML checks must run against a ClearML deployment owned by this project in its own
   Kubernetes namespace with a `ResourceQuota` and teardown. The shared local Kubernetes test
   infrastructure is operated per the AGENTS.md and DOCS.md of the k8s-infra repository.
