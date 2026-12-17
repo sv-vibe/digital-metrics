@@ -198,3 +198,46 @@ def test_native_structured_column_rejected_before_missing_value_check():
         dm.prepare_evaluation(truth, preds, images=["sample"])
     with pytest.raises(ValueError, match="confidence"):
         dm.evaluate_fixed(truth, preds, preds, classes=["target"], thresholds={"target": 0.6})
+
+
+def test_fixed_scoring_validates_each_distinct_population_once_and_rechecks_later_calls(monkeypatch):
+    from detection_dataset_contract import evaluation as contract
+
+    truth, predictions = populations([0.6, "0.7"])
+    original = predictions.copy(deep=True)
+    geometry = contract.box_geometry
+    checked = []
+
+    def spy(boxes):
+        checked.append(len(boxes))
+        return geometry(boxes)
+
+    monkeypatch.setattr(contract, "box_geometry", spy)
+    for ranking, expected in ((predictions, [1, 2]), (predictions.copy(), [1, 2, 2])):
+        checked.clear()
+        result = dm.evaluate_fixed(truth, predictions, ranking, classes=["target"], thresholds={})
+        assert result.metrics["target"].tp == 1
+        assert checked == expected
+        pd.testing.assert_frame_equal(predictions, original)
+    predictions.loc[0, "bbox_x_br"] = 0
+    with pytest.raises(ValueError, match="positive area"):
+        dm.evaluate_fixed(truth, predictions, predictions, classes=["target"], thresholds={})
+
+
+def test_preparation_does_not_repeat_geometry_or_confidence_for_filtering_and_nms():
+    from unittest.mock import patch
+
+    from detection_dataset_contract import evaluation as contract
+
+    truth, predictions = populations(["0.5", 0.9, 0.2])
+    with (
+        patch.object(contract, "box_geometry", wraps=contract.box_geometry) as geometry,
+        patch.object(contract, "prediction_confidence", wraps=contract.prediction_confidence) as confidence,
+    ):
+        prepared = dm.prepare_evaluation(
+            truth, predictions, images=["sample"], conf_threshold=0.3, nms_containment_threshold=0.8
+        )
+    assert geometry.call_count == 2
+    assert confidence.call_count == 1
+    assert prepared.predictions.source_row_id.tolist() == ["low", "high"]
+    assert prepared.ap_predictions.source_row_id.tolist() == ["low", "high", "text"]

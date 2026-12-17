@@ -8,11 +8,13 @@ untouched). The class is pure — it reads a frame and returns a new one — so 
 is easy to test in isolation.
 """
 
+import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from loguru import logger
 
 from ..validation import validate_iou, validated_predictions
-from .nms import apply_nms, filter_by_confidence
+from .nms import _suppress_scored
 
 # Sentinel passed to apply_nms to disable a suppression type (threshold > 1 can
 # never be reached, so nothing is suppressed on that axis).
@@ -64,11 +66,20 @@ class PredictionPreprocessor:
         When no threshold is configured this is a no-op and the frame is returned
         unchanged. Each suppression step logs how many rows it removed.
         """
-        validated_predictions(preds_df)
+        return self._process_validated(preds_df, validated_predictions(preds_df))
+
+    def process_numeric(self, preds_df: pd.DataFrame) -> pd.DataFrame:
+        """Expose the float32 scores used for filtering, retaining source indices."""
+        scores = validated_predictions(preds_df)
+        return self._process_validated(preds_df.assign(confidence=scores), scores)
+
+    def _process_validated(self, preds_df: pd.DataFrame, scores: npt.NDArray[np.float32]) -> pd.DataFrame:
         result = preds_df
         if self._conf_threshold is not None:
             n_before = len(result)
-            result = filter_by_confidence(result, self._conf_threshold)
+            keep = scores.astype(np.float64) >= self._conf_threshold
+            result = result[keep]
+            scores = scores[keep]
             logger.info(
                 f"Predictions confidence filtering removed "
                 f"{n_before - len(result)} rows "
@@ -79,8 +90,9 @@ class PredictionPreprocessor:
         iou = self._nms_iou_threshold
         if cont is not None or iou is not None:
             n_before = len(result)
-            result = apply_nms(
+            result = _suppress_scored(
                 result,
+                scores,
                 same_class_containment_threshold=cont if cont is not None else _NMS_DISABLED,
                 cross_class_iou_threshold=iou if iou is not None else _NMS_DISABLED,
             )

@@ -365,12 +365,13 @@ def test_empty_image_gt_row_with_cohen_kappa() -> None:
     assert ev.metrics["a"].ap50 >= 0.0
 
 
-def test_csv_preserves_identifiers_and_empty_background(tmp_path) -> None:
+@pytest.mark.parametrize("suffix", [".csv", ".csv.gz"])
+def test_csv_preserves_identifiers_and_empty_background(tmp_path, suffix) -> None:
     labels = ["NA", "NULL", "001", "1"]
     gt = pd.DataFrame([(label, label, 0, 0, 10, 10, "test") for label in labels], columns=_GT_COLS)
     gt.loc[len(gt)] = ["empty", None, None, None, None, None, "test"]
     preds = pd.DataFrame([(label, label, 0, 0, 10, 10, 0.9) for label in labels], columns=_PRED_COLS)
-    gt_path, pred_path = tmp_path / "gt.csv", tmp_path / "pred.csv"
+    gt_path, pred_path = tmp_path / f"gt{suffix}", tmp_path / f"pred{suffix}"
     gt.to_csv(gt_path, index=False)
     preds.to_csv(pred_path, index=False)
     direct, loaded = Evaluation(preds, gt), Evaluation(str(pred_path), str(gt_path))

@@ -15,10 +15,10 @@ from ..matching import (
 )
 from ..types import Metrics
 from ..validation import (
+    BBOX_COLS,
     normalize_image_ids,
     normalize_scoped_image_ids,
     validate_ap_method,
-    validate_dataframes,
     validate_matching_strategy,
     validated_prediction_scores,
 )
@@ -201,7 +201,19 @@ def _compute_map_with_observations(
     validate_matching_strategy(strategy)
     preds_df = preds_df.assign(confidence=validated_prediction_scores(preds_df, gt_df))
     gt_df, preds_df, split_image_names = normalize_scoped_image_ids(gt_df, preds_df, split_image_names)
-    x1, y1, x2, y2 = "bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"
+    return _map_validated(gt_df, preds_df, metrics, split_image_names, method, strategy)
+
+
+def _map_validated(
+    gt_df: pd.DataFrame,
+    preds_df: pd.DataFrame,
+    metrics: dict[str, Metrics],
+    split_image_names: list[str] | None,
+    method: APMethod,
+    strategy: MatchingStrategy,
+) -> list[PRObservation]:
+    """Rank the independently validated AP population using float32 scores."""
+    x1, y1, x2, y2 = BBOX_COLS
 
     split_images = _resolve_split_images(gt_df, split_image_names)
     preds_df = preds_df[preds_df["image_name"].isin(split_images)]
@@ -309,12 +321,10 @@ def build_pr_observations(
     """
     validate_ap_method(ap_method)
     validate_matching_strategy(matching_strategy)
-    validate_dataframes(preds_df, gt_df)
+    preds_df = preds_df.assign(confidence=validated_prediction_scores(preds_df, gt_df))
     truth, predictions, scope = normalize_image_ids(gt_df, preds_df, pd.DataFrame({"image_name": image_names}))
     truth = truth[truth["image_name"].isin(scope["image_name"])]
-    observations = _compute_map_with_observations(
-        truth, predictions, {}, scope["image_name"].tolist(), ap_method, matching_strategy
-    )
+    observations = _map_validated(truth, predictions, {}, scope["image_name"].tolist(), ap_method, matching_strategy)
     return _ordered_observations(observations, classes, ap_method)
 
 
