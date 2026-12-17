@@ -3,6 +3,26 @@
 Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
 in `docs/changelog-history.md`.
 
+## v0.14.0 (2026-12-17)
+
+### Chores
+
+- clean up obsolete agent references in tooling and release notes (`27242cd`)
+
+
+### Features
+
+- share validated detection tables and scoring populations (`27242cd`)
+
+- enable prepared calibration with dataset contract 1.1.0 (`27242cd`)
+
+
+### Refactoring
+
+- reuse shared evaluation contracts in detection scoring
+
+  Preserve literal identifiers and reuse prepared populations through filtering, matching and scoring. (`27242cd`)
+
 ## v0.13.0 (2026-12-13)
 
 ### Refactoring
@@ -13,28 +33,30 @@ in `docs/changelog-history.md`.
 
   Full pre-push checks passed including strict mypy and pytest. Optional dependency tests can skip. No live ClearML experiment was run.
 
-  Closes #65 (`11043cf`)
+  Closes #65 (`4cbf24e`)
   **Breaking change:** import DetectionMetrics instead of YoloMetrics. find_duplicates_bboxes returns a single list of positions. See DOCS.md for migration. The clearml-yolo change uses the frame API supported by both releases.
 
 ## v0.12.3 (2026-12-11)
 
 ### Bug Fixes
 
-- **metrics**: exclude undefined values from public tracking means (#40) (`8a72cbf`)
+- **metrics**: exclude undefined values from public tracking means (#40) (`b4ac553`)
+
 
 ### Build System
 
-- replace the release wrappers with prek hooks and direct semantic-release (#52) (`ff13920`)
+- replace the release wrappers with prek hooks and direct semantic-release (#52) (`2f67eee`)
 
 - replace .pre-commit-config.yaml with prek.toml
 
   Fixers, ruff, the lock check and mypy run at commit. The same checks run read-only at push, followed by the whole test suite and a clean-tree check. A commit-msg hook checks the Conventional Commits subject. The test suite no longer runs on every commit, and the post-commit release hook and the manual changelog hook are gone.
 
-  Refs #52
+  Refs #52 (`2f67eee`)
 
-- **lint**: enforce runtime-evaluated annotations (#54) (`027a7a3`)
+- **lint**: enforce runtime-evaluated annotations (#54) (`7e2325e`)
 
-- **lint**: enforce runtime-evaluated annotations (`027a7a3`)
+- **lint**: enforce runtime-evaluated annotations (`7e2325e`)
+
 
 ### Code Style
 
@@ -42,7 +64,8 @@ in `docs/changelog-history.md`.
 
   Output of prek run --all-files; no other change.
 
-  Refs #52
+  Refs #52 (`2f67eee`)
+
 
 ### Continuous Integration
 
@@ -50,13 +73,14 @@ in `docs/changelog-history.md`.
 
   release.yml calls semantic-release version. Its build_command updates the root package version in uv.lock and stages the file, so the release commit still changes pyproject.toml, uv.lock and CHANGELOG.md. The helper scripts local_release.py and publish_release.py, with their lock directory, attempt record and changelog digest, are deleted.
 
-  Refs #52
+  Refs #52 (`2f67eee`)
 
 - drop the installed-wheel check from the PyPI workflow
 
   twine check --strict and the file-name assertion stay.
 
-  Refs #52
+  Refs #52 (`2f67eee`)
+
 
 ### Documentation
 
@@ -66,9 +90,10 @@ in `docs/changelog-history.md`.
 
   Refs #52
 
-  ---------
+  --------- (`2f67eee`)
 
-- remove verified duplicate and obsolete agent guidance (`027a7a3`)
+- remove verified duplicate and obsolete agent guidance (`7e2325e`)
+
 
 ### Testing
 
@@ -76,17 +101,18 @@ in `docs/changelog-history.md`.
 
   It parsed seven source files to forbid three imports. The core install has none of the three packages, so the test suite already fails on such an import.
 
-  Refs #52
+  Refs #52 (`2f67eee`)
 
 ## v0.12.2 (2026-12-11)
 
 ### Bug Fixes
 
-- align validator results and invalidate stale prediction caches (`dfa4ce1`)
+- align validator results and invalidate stale prediction caches (`3c0c370`)
 
-- **evaluation**: preserve scoped evidence, inference settings and validator semantics (`dfa4ce1`)
+- **evaluation**: preserve scoped evidence, inference settings and validator semantics (`3c0c370`)
 
-- **inference**: invalidate cached predictions when local weights change (`dfa4ce1`)
+- **inference**: invalidate cached predictions when local weights change (`3c0c370`)
+
 
 ### Chores
 
@@ -121,7 +147,7 @@ updated-dependencies:
 
   Signed-off-by: dependabot[bot] <support@github.com>
 
-  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`c8046a8`)
+  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`44fdaf1`)
 
 - **deps**: bump the python group across 1 directory with 16 updates
 
@@ -250,13 +276,12 @@ updated-dependencies:
 
   Signed-off-by: dependabot[bot] <support@github.com>
 
-  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`317c0cf`)
+  Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> (`04c51b3`)
 
-- drop redundant AGENTS.md stub (`1a2faa9`)
 
 ### Documentation
 
-- record current feature decisions and supersede earlier plans (`d479b41`)
+- record current feature decisions and supersede earlier plans (`763e58a`)
 
 ## v0.12.1 (2026-12-05)
 
@@ -264,19 +289,21 @@ updated-dependencies:
 
 - correct a stale module path in a docstring
 
-  Bypass proof for the deploy-key release. (`dedce5e`)
+  Bypass proof for the deploy-key release. (`2ade877`)
+
 
 ### Continuous Integration
 
 - push the release with the deploy key and add dependabot
 
-  Deploy-key release, Dependabot. (`90dd05e`)
+  Deploy-key release, Dependabot. (`d9f0a3e`)
+
 
 ### Documentation
 
 - describe the tag push that starts pypi.yml
 
-  Documentation only. (`e1fe421`)
+  Documentation only. (`2c13267`)
 
 ## v0.12.0 (2026-12-04)
 
@@ -284,29 +311,31 @@ updated-dependencies:
 
 - check the built wheel before upload
 
-  scripts/check_wheel.sh builds the sdist and the wheel built from it (or takes a single wheel from a directory), installs the wheel without extras on the lowest and the highest supported Python, runs uv pip check, imports every module, runs one evaluation with a hand-computed result and an Excel dashboard, and asserts the PyPI metadata: name, licence file, no e-mail, no relative link, mermaid fence or GitHub-page image in the description, no direct reference.
+  scripts/check_wheel.sh builds the sdist and the wheel built from it (or takes a single wheel from a directory), installs the wheel without extras on the lowest and the highest supported Python, runs uv pip check, imports every module, runs one evaluation with a hand-computed result and an Excel dashboard, and asserts the PyPI metadata: name, licence file, no e-mail, no relative link, mermaid fence or GitHub-page image in the description, no direct reference. (`e2fe548`)
+
 
 ### Continuous Integration
 
-- set GH_REPO for the PyPI dispatch step
+- set GH_REPO for the PyPI dispatch step (`12b0b9b`)
 
 - upload each release to PyPI
 
-  pypi.yml builds the tag, accepts only a release commit on main, checks the files with twine and scripts/check_wheel.sh, and uploads them in a separate job that holds only id-token: write and uses Trusted Publishing. The release job starts it with workflow_dispatch for a tag that appeared at HEAD during the run and exists on the remote, because a tag pushed with GITHUB_TOKEN starts no workflow.
+  pypi.yml builds the tag, accepts only a release commit on main, checks the files with twine and scripts/check_wheel.sh, and uploads them in a separate job that holds only id-token: write and uses Trusted Publishing. The release job starts it with workflow_dispatch for a tag that appeared at HEAD during the run and exists on the remote, because a tag pushed with GITHUB_TOKEN starts no workflow. (`0df9417`)
 
 - **release**: trigger the release on push to main
 
   GitHub blocks pull_request_target on public repositories unless an Actions policy allows it, so the release starts on a push to main, the way a merged pull request arrives. The job no longer needs the merged condition and uses one constant concurrency group. The documentation says that any push to main starts the release.
 
-  Refs #41
+  Refs #41 (`eea72a1`)
+
 
 ### Documentation
 
-- say a re-run uses the workflow file of the original run
+- say a re-run uses the workflow file of the original run (`9918c8d`)
 
 - record how a release reaches PyPI
 
-  Describe the upload workflow, that no PyPI token is stored, how the release job finds the tag to upload, and the recovery steps. Add the contributor rule to run scripts/check_wheel.sh after changing the README, the packaging tables or the script.
+  Describe the upload workflow, that no PyPI token is stored, how the release job finds the tag to upload, and the recovery steps. Add the contributor rule to run scripts/check_wheel.sh after changing the README, the packaging tables or the script. (`7ef1905`)
 
 - point repository references at sv-vibe/digital-metrics
 
@@ -314,13 +343,14 @@ updated-dependencies:
 
   The generated CHANGELOG.md, the curated release history and the authors field are left unchanged.
 
-  Refs #43
+  Refs #43 (`76220d0`)
+
 
 ### Features
 
 - make digital-metrics installable from PyPI
 
-  Add the MIT LICENSE and declare it with a PEP 639 expression, drop the licence classifier and the author e-mail, add project URLs and classifiers, build the PyPI description from README.md with hatch-fancy-pypi-readme so relative links point at the release tag, and limit the sdist to the package, README, changelog and pyproject.toml. Install instructions name the PyPI package instead of a Git URL.
+  Add the MIT LICENSE and declare it with a PEP 639 expression, drop the licence classifier and the author e-mail, add project URLs and classifiers, build the PyPI description from README.md with hatch-fancy-pypi-readme so relative links point at the release tag, and limit the sdist to the package, README, changelog and pyproject.toml. Install instructions name the PyPI package instead of a Git URL. (`0c5475a`)
 
 ## v0.11.0 (2026-12-02)
 
@@ -328,9 +358,9 @@ updated-dependencies:
 
 - require Python 3.12
 
-  Raise requires-python to >=3.12, list Python 3.12, 3.13 and 3.14, and make the local gate run on the minimum with .python-version and mypy python_version. Raise the numpy, pandas, scipy, scikit-learn, matplotlib and pydantic floors to the lowest versions that ship wheels for Python 3.12.
-
+  Raise requires-python to >=3.12, list Python 3.12, 3.13 and 3.14, and make the local gate run on the minimum with .python-version and mypy python_version. Raise the numpy, pandas, scipy, scikit-learn, matplotlib and pydantic floors to the lowest versions that ship wheels for Python 3.12. (`9653e90`)
   **Breaking change:** Python 3.11 is no longer supported; the minimum versions of numpy (1.26.0), pandas (2.1.1), scipy (1.11.2), scikit-learn (1.3.1), matplotlib (3.7.3) and pydantic (2.0.2) are higher.
+
 
 ### Chores
 
@@ -338,11 +368,12 @@ updated-dependencies:
 
   (cherry picked from commit de3b1e56f25e182de83dbbe931b237bd5d374dac)
 
-  Only the hook scoping and the contributor verification notes are applied here. This repository keeps its automatic release workflow, so the changes that made releases an explicit local command are left out. (`61a4ec3`)
+  Only the hook scoping and the contributor verification notes are applied here. This repository keeps its automatic release workflow, so the changes that made releases an explicit local command are left out. (`6a17b20`)
 
 - **tooling**: configure prek and portable verification policies
 
-  (cherry picked from commit 0b394c33fc2d5635f8d981808ab03cdfb3bb2022) (`55274e4`)
+  (cherry picked from commit 0b394c33fc2d5635f8d981808ab03cdfb3bb2022) (`36c971a`)
+
 
 ### Code Style
 
@@ -350,23 +381,24 @@ updated-dependencies:
 
   (cherry picked from commit cc4c46ff6d5b383c2c3858bd1e6667fe63fadc59)
 
-  Reproduced by running `ruff format .` on this repository's tree, which also covers the modules added after v0.7.0. (`37d7489`)
+  Reproduced by running `ruff format .` on this repository's tree, which also covers the modules added after v0.7.0. (`44828ae`)
+
 
 ### Documentation
 
 - align agent instructions with this repository's contracts and workflow
 
-  The cherry-picked AGENTS.md and DOCS.md described the fork at 0.7.0. Name the canonical repository, document the automatic release on merge, add the modules and exports from 0.8.0-0.10.0 and the float32 confidence contract, and point the history note at the commit that still holds the uncompressed documents.
+  The cherry-picked AGENTS.md and DOCS.md described the fork at 0.7.0. Name the canonical repository, document the automatic release on merge, add the modules and exports from 0.8.0-0.10.0 and the float32 confidence contract, and point the history note at the commit that still holds the uncompressed documents. (`9313d96`)
 
 - move issue tracking to GitHub (BuckanovNikita/digital-metrics#6)
 
-  (cherry picked from commit f15d3f9caa6544054e0371ca779c91031e692d90) (`2beca3a`)
+  (cherry picked from commit f15d3f9caa6544054e0371ca779c91031e692d90) (`cdfd604`)
 
-- compress agent instructions and docs into AGENTS.md and DOCS.md (SIP-159) (BuckanovNikita/digital-metrics#2) (`4af7500`)
+- compress agent instructions and docs into AGENTS.md and DOCS.md (SIP-159) (BuckanovNikita/digital-metrics#2) (`e1dbc1e`)
 
 - compress agent instructions and docs into AGENTS.md and DOCS.md
 
-  Fold fork-only agent, tracker, development and infrastructure docs into AGENTS.md and DOCS.md, drop the fork-added hook verification section of docs/local-release.md and repoint one code comment (SIP-159).
+  Fold fork-only agent, tracker, development and infrastructure docs into AGENTS.md and DOCS.md, drop the fork-added hook verification section of docs/local-release.md and repoint one code comment (SIP-159). (`e1dbc1e`)
 
 - restore the upstream-owned local release guide
 
@@ -374,15 +406,17 @@ updated-dependencies:
 
   ---------
 
-- **workflow**: adopt Linear and human-merged GitHub PRs (SIP-106) (BuckanovNikita/digital-metrics#1) (`df6b1e1`)
+  (cherry picked from commit d6d43fbdbfd4d34e56442e3f3fe24cd60d3098c1) (`e1dbc1e`)
+
+- **workflow**: adopt Linear and human-merged GitHub PRs (SIP-106) (BuckanovNikita/digital-metrics#1) (`132b53c`)
 
 - **workflow**: adopt Linear and human-merged GitHub PRs (SIP-106)
 
-  Add the base tracker guidance: Linear team SIP, project digital-metrics, owns planning and status; GitHub PRs own review and delivery; agents push task branches and open PRs, humans merge. Point AGENTS.md at the guidance.
+  Add the base tracker guidance: Linear team SIP, project digital-metrics, owns planning and status; GitHub PRs own review and delivery; agents push task branches and open PRs, humans merge. Point AGENTS.md at the guidance. (`132b53c`)
 
 - **workflow**: close the independent review's findings (SIP-106)
 
-  Restore the rule that lets dependent tickets share a branch, let work that changes no files complete, name who moves a merged issue to Done, list the Triage state, map the category roles to the team's existing labels, and use the heading the setup skill looks for.
+  Restore the rule that lets dependent tickets share a branch, let work that changes no files complete, name who moves a merged issue to Done, list the Triage state, map the category roles to the team's existing labels, and use the heading the setup skill looks for. (`132b53c`)
 
 - **workflow**: close the second review's findings (SIP-106)
 
@@ -390,35 +424,48 @@ updated-dependencies:
 
   ---------
 
+  (cherry picked from commit 2a3bd545bd69095c5cc9c63adb55176c1a0fab51) (`132b53c`)
+
 - update host access rule in infrastructure migration notice
 
   Wildcard name lookup was probed and dropped. A project reaches its own services with kubectl port-forward; only the dedicated services have host names.
+
+  (cherry picked from commit 25691bddfe78a94609502ec332fc296196888188) (`0338541`)
 
 - add infrastructure migration notice
 
   The shared k8s-infra development stands are being removed. This file records what stops working here and the one-time migration this repository must do; it is deleted once the migration is complete.
 
+  (cherry picked from commit 59db294d3beb357b40a91d337b2d9f0db64658d7) (`9cc525e`)
+
 - **agents**: drop trailing blank line in metric internals
 
-- **agents**: refactor agent instructions and skills to current best practices
-
-  Restructure AGENTS.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
-
-  Staged only; applied later by the hash-locked rollout.
+  (cherry picked from commit 676c4d6166356499bac0f1a66557ca0319888cab) (`89a4a63`)
 
 - **agents**: refactor agent instructions and skills to current best practices
 
-  Restructure AGENTS.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
+  Restructure AGENTS.md/agent.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
 
   Staged only; applied later by the hash-locked rollout.
+
+  (cherry picked from commit 3f33c3f0fd43187d2d2170ff050099ac7ba359e0) (`edde165`)
+
+- **agents**: refactor agent instructions and skills to current best practices
+
+  Restructure AGENTS.md/agent.md and authored project skills per the agent-instructions-20261104 rollout: third-person what+when skill descriptions, key instructions first, progressive disclosure, no duplicated personal-host policy, dated facts labelled as history. Every normative rule is traced in agent-skills docs/plans/agent-instructions-refactor-20261104/units/.
+
+  Staged only; applied later by the hash-locked rollout.
+
+  (cherry picked from commit 09447d075cc15e25cf8ce40d8681f57377950103) (`695ffcf`)
+
 
 ### Refactoring
 
 - use Python 3.12 type statements and drop postponed annotations
 
-  Private aliases become type statements; public Literal aliases stay plain assignments so typing.get_args keeps working on them. Remove the remaining from __future__ import annotations lines.
+  Private aliases become type statements; public Literal aliases stay plain assignments so typing.get_args keeps working on them. Remove the remaining from __future__ import annotations lines. (`2ba7187`)
 
-- drop duplicated code, no-op casts and tooling tests from 0.6.0–0.7.0 (BuckanovNikita/digital-metrics#7) (BuckanovNikita/digital-metrics#8) (`c7d07d2`)
+- drop duplicated code, no-op casts and tooling tests from 0.6.0–0.7.0 (BuckanovNikita/digital-metrics#7) (BuckanovNikita/digital-metrics#8) (`97517e3`)
 
 - drop duplicated backend counting passes and validation boilerplate
 
@@ -430,7 +477,7 @@ updated-dependencies:
   normalizes frames with an optional image scope; AP kernel no longer
   re-validates inputs its public entry points already checked.
 - Shared option/unit-interval validators replace repeated literals; drop
-  no-op numeric casts.
+  no-op numeric casts. (`97517e3`)
 
 - share reporting names, Wilson interval and mask helpers
 
@@ -442,7 +489,7 @@ updated-dependencies:
   up inference image paths with one groupby instead of a scan per path, and
   no longer repeats split/frame validation already done by its caller.
 - compute_kappa rasterizes both box sets through one helper; drop index and
-  count casts that were no-ops.
+  count casts that were no-ops. (`97517e3`)
 
 - keep threshold and artifact-key checks byte-compatible
 
@@ -450,111 +497,117 @@ updated-dependencies:
 
   ---------
 
-  Re-derived on this repository's code, which validates and converts confidence to float32 in one step: the prediction-only validator returns those scores, and the AP kernel keeps validating its inputs, so that part of the original change is left out. (`c7d07d2`)
+  (cherry picked from commit f6d19c2cc0d278db3566be6e96a0f8796c9fb736)
+
+  Re-derived on this repository's code, which validates and converts confidence to float32 in one step: the prediction-only validator returns those scores, and the AP kernel keeps validating its inputs, so that part of the original change is left out. (`97517e3`)
+
 
 ### Testing
 
 - drop cases that check type-guaranteed inputs or test helpers
 
-  Remove cases passing strings outside Literal aliases, assertions on annotated return types, the test of the boundary test's own helper and the Markdown link check; the runtime guards and the library-boundary test stay.
+  Remove cases passing strings outside Literal aliases, assertions on annotated return types, the test of the boundary test's own helper and the Markdown link check; the runtime guards and the library-boundary test stay. (`97517e3`)
 
 - remove the release-helper suite that exercised external tools
 
-  tests/test_local_release.py drove git, uv, Python Semantic Release and prek through scripts/local_release.py and covered no product code. Drop it with its only-used dev dependency (pyyaml) and update the agent instructions; prek stays because local_release.py calls it at runtime.
+  tests/test_local_release.py drove git, uv, Python Semantic Release and prek through scripts/local_release.py and covered no product code. Drop it with its only-used dev dependency (pyyaml) and update the agent instructions; prek stays because local_release.py calls it at runtime. (`97517e3`)
 
 ## v0.10.0 (2026-12-02)
 
 ### Bug Fixes
 
-- **scoring**: validate confidence dtype before checking for missing values (`855954a`)
+- **scoring**: validate confidence dtype before checking for missing values (`3574d25`)
 
-- **scoring**: reject record-valued confidences (`9ac917d`)
+- **scoring**: reject record-valued confidences (`d277b2d`)
 
-- **scoring**: validate boxed and masked confidence before casting (`705e8e5`)
+- **scoring**: validate boxed and masked confidence before casting (`9d1ff1a`)
 
-- **scoring**: validate observed float32 scores and match updates (`72f4e79`)
+- **scoring**: validate observed float32 scores and match updates (`1f2808e`)
+
 
 ### Features
 
-- score prediction confidence as float32 (`6f9ef2c`)
+- score prediction confidence as float32 (`3554352`)
 
 ## v0.9.1 (2026-12-02)
 
 ### Bug Fixes
 
-- compare compact confidence scores at exact precision (`e6b3b67`)
+- compare compact confidence scores at exact precision (`b6e37ef`)
 
-- preserve multiprecision real confidence decisions (`a355666`)
+- preserve multiprecision real confidence decisions (`0a7cf42`)
+
 
 ### Continuous Integration
 
 - isolate skipped pull requests from release concurrency
 
-  Refs #26 (`a19aa8e`)
+  Refs #26 (`f1cdc4b`)
 
 - publish digital-metrics releases after merged pull requests
 
-  Refs #26 (`d27c7c6`)
+  Refs #26 (`f8a6a64`)
 
 ## v0.9.0 (2026-12-02)
 
 ### Features
 
-- average selected available AP observations (`251a10c`)
+- average selected available AP observations (`6f8c080`)
 
 ## v0.8.1 (2026-12-02)
 
 ### Bug Fixes
 
-- scope mixed confidence tie ordering to the scored population (`1d99ceb`)
+- scope mixed confidence tie ordering to the scored population (`d8dd523`)
 
-- preserve exact scores and normalized AP tie order (`d68f6d8`)
+- preserve exact scores and normalized AP tie order (`f8a9456`)
 
-- preserve sparse confidence ordering in AP (`6df937d`)
+- preserve sparse confidence ordering in AP (`25a8704`)
 
-- preserve source score decisions across splits and classes (`fb114b1`)
+- preserve source score decisions across splits and classes (`6ca9641`)
 
-- retain declared category order for confidence decisions (`d526dd6`)
+- retain declared category order for confidence decisions (`ac89aa7`)
 
-- preserve Arrow confidence ordering through evaluation (`6870b30`)
+- preserve Arrow confidence ordering through evaluation (`aebc900`)
 
-- preserve public AP ties and expose source score representation (`002d910`)
+- preserve public AP ties and expose source score representation (`b305f82`)
 
-- preserve mixed NumPy integer AP tie order (`d17eb86`)
+- preserve mixed NumPy integer AP tie order (`236dbb6`)
 
-- preserve confidence precision for preprocessing and AP ranking (`79da893`)
+- preserve confidence precision for preprocessing and AP ranking (`fbbb755`)
 
 ## v0.8.0 (2026-12-01)
 
 ### Continuous Integration
 
-- release digital-metrics from main (`d38d7ac`)
+- release digital-metrics from main (`37927f3`)
+
 
 ### Features
 
-- expose source-level detection evidence and scored comparisons (`ce83f47`)
+- expose source-level detection evidence and scored comparisons (`65d76f8`)
 
 ## v0.7.0 (2026-10-12)
 
 ### Features
 
-- expose fixed evaluation paired statistics and explicit rendering (`cb330a8`)
+- expose fixed evaluation paired statistics and explicit rendering (`79acace`)
 
 ## v0.6.1 (2026-10-05)
 
 ### Bug Fixes
 
-- correct evaluation contracts backend counts and reporting (`659cf14`)
+- correct evaluation contracts backend counts and reporting (`e23c591`)
 
 ## v0.6.0 (2026-10-01)
 
 ### Bug Fixes
 
-- preserve valid class-aware box assignments (`8136eca`)
+- preserve valid class-aware box assignments (`c46fa56`)
 
-- count unmatched detections in YOLO confusion matrix (`c2cdca3`)
+- count unmatched detections in YOLO confusion matrix (`2c55b93`)
 
-- accumulate auto predictions across splits (`15e223d`)
+- accumulate auto predictions across splits (`5525f17`)
 
 - release GPU memory after YOLO inference
 
@@ -564,19 +617,19 @@ updated-dependencies:
 
   Torch is imported lazily and a CPU-only or torch-free install is a no-op, so the core install stays torch-free.
 
-  Bumps the version to 0.5.3 and records the change (plus the docs split) in the changelog.
+  Bumps the version to 0.5.3 and records the change (plus the docs split) in the changelog. (`cc42478`)
 
 - keep NA GT labels out of kappa and backends
 
   Empty images carry a placeholder GT row with a NA instance_label. That label still reached two paths the earlier fix missed: the Cohen's kappa loop indexed metrics[nan] (KeyError), and both external backends sorted it against the string labels (TypeError) before mapping it to a class index (NaN -> int64 cast).
 
-  Add validation.drop_na_labels and call it in the backends after the image set is scoped, so an empty image stays in scope (its predictions still count as FPs) while its placeholder row is dropped; drop NA labels in the kappa loop too.
+  Add validation.drop_na_labels and call it in the backends after the image set is scoped, so an empty image stays in scope (its predictions still count as FPs) while its placeholder row is dropped; drop NA labels in the kappa loop too. (`d2c53e3`)
 
 - ignore NA GT labels from empty-image rows
 
   Empty images carry a placeholder GT row with a NA instance_label. That label leaked into the GT class vocabulary, so label restoration crashed with AttributeError ('float' object has no attribute 'replace') and compute_map failed sorting None against str.
 
-  Drop NA labels when building Evaluation.classes and compute_map's class list, and skip non-string entries in the translit helpers.
+  Drop NA labels when building Evaluation.classes and compute_map's class list, and skip non-string entries in the translit helpers. (`d95fb94`)
 
 - manage ClearML task lifecycle for both entry points
 
@@ -591,7 +644,7 @@ updated-dependencies:
   started. Move an injected draft task to running on construction and mark
   it completed on close(), so its status reflects the run.
 
-  Add status-transition tests via the fake Task and document the context7 rule (consult up-to-date external-library docs) in AGENTS.md. PATCH bump 0.3.1 -> 0.3.2.
+  Add status-transition tests via the fake Task and document the context7 rule (consult up-to-date external-library docs) in agent.md. PATCH bump 0.3.1 -> 0.3.2. (`4e84efc`)
 
 - bound YOLO predict VRAM by chunking inference
 
@@ -599,9 +652,10 @@ updated-dependencies:
 
   Run inference in chunks of `batch` images (default 16); each predict call releases its tensors on completion, so peak VRAM stays bounded to `batch` images regardless of dataset size (12GB -> 1.5GB at n=128 on an RTX 3070). `batch` is now the real GPU-memory lever (the Ultralytics `batch` predict kwarg is a no-op in streaming mode) and threads through predict_to_dataframe and predict_kwargs.
 
-  Also add scripts/quickstart_from_weights.py onboarding example, document the memory levers, and add the missing ClearML section to both READMEs.
+  Also add scripts/quickstart_from_weights.py onboarding example, document the memory levers, and add the missing ClearML section to both READMEs. (`c7fef2d`)
 
-- increase version (`611a63e`)
+- increase version (`db61762`)
+
 
 ### Chores
 
@@ -613,19 +667,20 @@ updated-dependencies:
   treated as untyped (4 errors → 0).
 - ruff lint: wrap over-length lines (test_ap.py via shared _GT_COLS/_PRED_COLS
   constants, eval_identity.py, sanity_corrupt_labels.py); exclude the vendored
-  Agent skill dirs (.agents/, agent/) from linting.
+  agent skill dirs (.agents/, agent/, .agent/) from linting.
 - ruff format: reformat pre-existing drift (compare_backends, compare_ultralytics,
   plot_prf1_vs_map, test_nms).
 
-  Now clean: `ruff check .`, `ruff format --check`, `mypy src/`. Suite: 166 passed, 5 skipped.
+  Now clean: `ruff check .`, `ruff format --check`, `mypy src/`. Suite: 166 passed, 5 skipped. (`dff0230`)
 
 - **profiling**: add --gt/--preds/--only to profile_backends
 
-  Let the profiler point at arbitrary GT/preds CSVs and run a subset of engines (e.g. --only ours) — used to profile the native backend on the larger 200k-row fixture. Defaults unchanged.
+  Let the profiler point at arbitrary GT/preds CSVs and run a subset of engines (e.g. --only ours) — used to profile the native backend on the larger 200k-row fixture. Defaults unchanged. (`e850b85`)
 
 - **profiling**: add --calibrated mode to profile_backends
 
-  Routes all three engines through Evaluation(backend=...) with calibration_split="val" (per-class) so the "calibrate on val, report on test" flow can be compared apples-to-apples. Default self-select mode is unchanged.
+  Routes all three engines through Evaluation(backend=...) with calibration_split="val" (per-class) so the "calibrate on val, report on test" flow can be compared apples-to-apples. Default self-select mode is unchanged. (`c10156c`)
+
 
 ### Documentation
 
@@ -633,30 +688,16 @@ updated-dependencies:
 
   Both READMEs had grown past 700 lines and mixed getting-started material with deep reference sections. Move each section verbatim into docs/ as paired EN/`.ru.md` topic files (getting-started, calibration, matching, preprocessing, transliteration, yolo-parity, backends, inference, outputs, tracking, api-reference, metrics-definitions), add docs index pages, and reduce the READMEs to intro, install, one quick-start snippet, a link list and the dev commands.
 
-  Intra-README anchor links are rewritten to the new file targets. The English metric-definitions page is built from AGENTS.md, which was the only English source for that content.
+  Intra-README anchor links are rewritten to the new file targets. The English metric-definitions page is built from agent.md, which was the only English source for that content.
 
-  CHANGELOG.md reconstructs the release history from the pyproject version recorded at each commit, from 0.1.0 through 0.5.2.
+  CHANGELOG.md reconstructs the release history from the pyproject version recorded at each commit, from 0.1.0 through 0.5.2. (`f828362`)
 
-- sync AGENTS.md with actual modules, tests, scripts
+- README.md, README.ru.md, agent.md updated for the new defaults, (`e595dd8`)
 
-  Audit fixes after the refactor/feature series:
-- add grouping.py to the module tree (was undocumented)
-- add test_dashboard.py and test_evaluation_backend.py to the test list
-- add profile_backends.py to the scripts list
-- complete two re-export summaries (matching: find_duplicates_bboxes;
-  scoring: slice_by_conf)
-
-  READMEs verified accurate: config objects + torchmetrics calibration documented, no stale "not supported" claims; AGENTS.md "exported from metrics" claims all match the real __all__.
-
-- note calibration.py in AGENTS.md project structure
-
-  Reflect the ConfidenceCalibrator extraction in the module tree, the top-level-foundation description, and the test list.
-
-- README.md, README.ru.md, AGENTS.md updated for the new defaults, (`399d671`)
 
 ### Features
 
-- **release**: automate local semantic versions and changelog (`2377cd9`)
+- **release**: automate local semantic versions and changelog (`fba53f8`)
 
 - restore transliterated model labels from GT
 
@@ -664,23 +705,23 @@ updated-dependencies:
 
   Reverse transliteration is ambiguous (kh/h, ya/ia/ja all map back to one Cyrillic letter), so matching runs forward off the ground truth instead: each GT label is transliterated with three common schemes, normalised and indexed; prediction labels are resolved against that index by exact key, then by fuzzy match. Labels with no close enough match are reported in a warning and left unchanged.
 
-  Enabled per evaluation via transliterated_labels=True; it rewrites both preds_df and _raw_preds_df before scoring, so the native path and both external backends benefit.
+  Enabled per evaluation via transliterated_labels=True; it rewrites both preds_df and _raw_preds_df before scoring, so the native path and both external backends benefit. (`fa0b04b`)
 
 - add apply_thresholds option to get_dfs_visualization
 
   Fold the per-class best_confidences into the visualization annotation (mirroring slice_by_conf): predictions below their class threshold are typed "filtered", and a GT box detected only by such a filtered prediction turns "FN". Opt-in via apply_thresholds=False (default keeps the raw pre-threshold match types, so existing behavior is unchanged).
 
-  Bump 0.3.2 -> 0.4.0 (MINOR, new feature); update AGENTS.md and both READMEs.
+  Bump 0.3.2 -> 0.4.0 (MINOR, new feature); update agent.md and both READMEs. (`c06950f`)
 
 - add optional ClearML experiment tracking layer
 
-  Standalone ClearMLTracker that mirrors a finished Evaluation into a ClearML Task: per-class + mean scalars, dashboard/CM/threshold artifacts, CI + confusion-matrix plots, and a loguru sink for run logs. Core evaluation code is untouched; clearml is a lazy optional extra imported only when the tracker creates its own task, so an injected task needs nothing installed.
+  Standalone ClearMLTracker that mirrors a finished Evaluation into a ClearML Task: per-class + mean scalars, dashboard/CM/threshold artifacts, CI + confusion-matrix plots, and a loguru sink for run logs. Core evaluation code is untouched; clearml is a lazy optional extra imported only when the tracker creates its own task, so an injected task needs nothing installed. (`00e9631`)
 
 - warn and drop predictions of classes absent from GT
 
   Previously a prediction labelled with a class not present in the ground-truth vocabulary raised a ValueError, aborting evaluation. Metrics are only defined for ground-truth classes, so instead warn once (listing each unknown label and its prediction count) and drop those rows from both preds_df and _raw_preds_df before scoring.
 
-  Centralised in Evaluation._drop_unknown_pred_classes so it applies uniformly to the native and both external backend paths; for the backends this also avoids feeding an out-of-vocabulary label into the label->index map (which silently produced a garbage index). validate_dataframes is now purely structural (columns + NA confidence).
+  Centralised in Evaluation._drop_unknown_pred_classes so it applies uniformly to the native and both external backend paths; for the backends this also avoids feeding an out-of-vocabulary label into the label->index map (which silently produced a garbage index). validate_dataframes is now purely structural (columns + NA confidence). (`41eb9a9`)
 
 - torchmetrics backend calibration (calibrate on val, report on test)
 
@@ -695,9 +736,9 @@ updated-dependencies:
   it); _calibrate dispatches find_/compute_ by backend.
 - Export find_torchmetrics_confidence from metrics.
 
-  Tests: torch-free helper tests (synthetic pycocotools-shaped curves) + when-installed end-to-end calibration test; resolve-split test now parametrized over both backends. Docs updated in AGENTS.md, README.md, README.ru.md.
+  Tests: torch-free helper tests (synthetic pycocotools-shaped curves) + when-installed end-to-end calibration test; resolve-split test now parametrized over both backends. Docs updated in agent.md, README.md, README.ru.md.
 
-  Note: torchmetrics is not installed in this env, so the end-to-end path is covered by the (skipped) when-installed test; the numeric helpers it relies on are fully unit-tested. Full suite: 166 passed, 5 skipped.
+  Note: torchmetrics is not installed in this env, so the end-to-end path is covered by the (skipped) when-installed test; the numeric helpers it relies on are fully unit-tested. Full suite: 166 passed, 5 skipped. (`5e9f6c8`)
 
 - optional grouped config objects for Evaluation (additive)
 
@@ -705,7 +746,7 @@ updated-dependencies:
 
   The constructor merges grouped-or-flat into the three configs and reads its instance state from them, so behaviour is unchanged for existing callers.
 
-  Adds tests/test_config.py (defaults mirror flat, grouped==flat behaviour, grouped precedence, config→instance-state mapping). Documents the option in AGENTS.md, README.md and README.ru.md. Full suite: 159 passed, 5 skipped.
+  Adds tests/test_config.py (defaults mirror flat, grouped==flat behaviour, grouped precedence, config→instance-state mapping). Documents the option in agent.md, README.md and README.ru.md. Full suite: 159 passed, 5 skipped. (`23b8bf7`)
 
 - unify Evaluation entry point (backends + confusion matrix + predict kwargs) and group modules into subpackages
 
@@ -727,10 +768,11 @@ updated-dependencies:
   backends/, inference/ subpackages; types.py, ci.py and evaluation.py stay
   top-level. Each subpackage re-exports its public names; the public
   `from metrics import ...` API is unchanged.
-- Docs updated: AGENTS.md project structure + preserved API, README.md and
+- Docs updated: agent.md project structure + preserved API, README.md and
   README.ru.md (backend section, predict splits, predict_kwargs).
 
-  Tests: 117 passed, 6 skipped (optional ultralytics/torchmetrics extras).
+  Tests: 117 passed, 6 skipped (optional ultralytics/torchmetrics extras). (`96daeae`)
+
 
 ### Performance Improvements
 
@@ -740,7 +782,7 @@ updated-dependencies:
 
   Behaviour-preserving: per-class mAP50/mAP50-95 are bit-identical on the fixture test split for both iou_prior and greedy (verified to 10 decimals via git-stash before/after). Native Evaluation on the fixture test split drops ~2.04s → ~0.97s wall (2.8x → 1.3x relative to the ultralytics backend), while still doing strictly more (matching + calibration + confusion matrix).
 
-  Full suite: 166 passed, 5 skipped.
+  Full suite: 166 passed, 5 skipped. (`770ddd0`)
 
 - per-image numpy grouping + correctness fixes
 
@@ -770,15 +812,16 @@ updated-dependencies:
   (no confusion matrix) instead of AssertionError; drop the background bucket
   from the confusion candidates.
 
-  Docs: document image_width/image_height as optional GT columns (required only when skip_cohen_kappa=False) in the READMEs and AGENTS.md. Add scripts/profile_backends.py (timing + cProfile across the three backends).
+  Docs: document image_width/image_height as optional GT columns (required only when skip_cohen_kappa=False) in the READMEs and agent.md. Add scripts/profile_backends.py (timing + cProfile across the three backends). (`dfce21c`)
 
-- replace per-image O(images*rows) pandas masking with single-pass groupby (`399d671`)
+- replace per-image O(images*rows) pandas masking with single-pass groupby (`e595dd8`)
+
 
 ### Refactoring
 
 - rename import package metrics -> digital_metrics
 
-  Rename the source package directory src/metrics -> src/digital_metrics so the public import is `import digital_metrics` (the distribution was already named digital-metrics). Internal imports are relative and unchanged; updated all absolute imports in tests/ and scripts/, the hatch wheel package path, and docs (README, README.ru, AGENTS.md). Bump version 0.1.0 -> 0.2.0.
+  Rename the source package directory src/metrics -> src/digital_metrics so the public import is `import digital_metrics` (the distribution was already named digital-metrics). Internal imports are relative and unchanged; updated all absolute imports in tests/ and scripts/, the hatch wheel package path, and docs (README, README.ru, agent.md). Bump version 0.1.0 -> 0.2.0. (`99a286a`)
 
 - split scoring into Native/Backend engines behind Evaluation
 
@@ -789,19 +832,19 @@ updated-dependencies:
 
   Evaluation now owns only data/IO (load, predict, split selection) and dispatches to self._engine, copying the EvaluationResult bundle onto its public attributes. The engine resolves its own calibration split first (BackendEngine declines it for non-ultralytics with the prior warning), so auto-prediction still covers exactly the splits used. Shared input checks move to validation.validate_dataframes. Public API unchanged; evaluation.py drops 968 -> 560 lines across the three refactor phases.
 
-  Adds tests/test_engines.py (engine run result, resolve_calibration_split, Evaluation engine selection); test_evaluation_backend.py now exercises the adapter via BackendEngine. Full suite: 152 passed, 5 skipped.
+  Adds tests/test_engines.py (engine run result, resolve_calibration_split, Evaluation engine selection); test_evaluation_backend.py now exercises the adapter via BackendEngine. Full suite: 152 passed, 5 skipped. (`caba8a8`)
 
 - extract PredictionPreprocessor from Evaluation
 
   Move the confidence-filter + custom-NMS step (_preprocess_preds and its three threshold attributes) into a pure PredictionPreprocessor in the preprocess subpackage. Evaluation builds one from its constructor thresholds and applies it (guarded by `.enabled`) in __init__ and predict_to_dataframe; public API and log messages are unchanged. evaluation.py drops to 820 lines.
 
-  Adds tests/test_preprocessor.py (enabled flag, conf/NMS suppression, no-op pass-through, input not mutated). Evaluation-level coverage in test_nms.py exercises the delegation as a safety net.
+  Adds tests/test_preprocessor.py (enabled flag, conf/NMS suppression, no-op pass-through, input not mutated). Evaluation-level coverage in test_nms.py exercises the delegation as a safety net. (`256e1f9`)
 
 - extract ConfidenceCalibrator from Evaluation
 
   Move the confidence-calibration cluster (_calibrate, _find_confidences, _warn_if_thresholds_unoptimized, _calibration_gt) out of the 968-line Evaluation god object into a focused, config-only collaborator. Evaluation builds one at construction and delegates from _call and _calibrate_backend; public API is unchanged. evaluation.py drops to 853 lines.
 
-  Adds tests/test_confidence_calibrator.py with direct unit coverage of the leak check, per_class/global dispatch, the unoptimized-threshold warning, and calibrate_native == find_from_matches parity.
+  Adds tests/test_confidence_calibrator.py with direct unit coverage of the leak check, per_class/global dispatch, the unoptimized-threshold warning, and calibrate_native == find_from_matches parity. (`0075278`)
 
 ## [0.5.3] — 2026-08-24
 
