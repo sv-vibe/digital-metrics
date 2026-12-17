@@ -88,7 +88,18 @@ def apply_nms(
     for value in (same_class_containment_threshold, cross_class_iou_threshold):
         if not math.isfinite(value) or value < 0:
             raise ValueError("NMS thresholds must be finite and nonnegative.")
-    conf_all = validated_predictions(preds_df)
+    return _suppress_scored(
+        preds_df, validated_predictions(preds_df), same_class_containment_threshold, cross_class_iou_threshold
+    )
+
+
+def _suppress_scored(
+    preds_df: pd.DataFrame,
+    conf_all: npt.NDArray[np.float32],
+    same_class_containment_threshold: float,
+    cross_class_iou_threshold: float,
+) -> pd.DataFrame:
+    """Suppress using one validated score per row in the same positional order."""
     if len(preds_df) == 0:
         return preds_df
 
