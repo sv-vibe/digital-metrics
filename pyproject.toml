@@ -90,8 +90,7 @@ addopts = "--import-mode=importlib"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-# Vendored agent skill/plugin dirs (local artifacts, not project source).
-extend-exclude = [".agents", "agent", ".agent"]
+extend-exclude = [".agents", "agent"]
 # Match the Python and stub files checked by the scoped formatting hooks.
 [tool.ruff.format]
 exclude = ["*.md", "*.mdx"]
