@@ -487,11 +487,16 @@ wheels = [
 
 [[package]]
 name = "detection-dataset-contract"
-version = "1.0.3"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1c/e8/068308ad20046ca9f405f22ab897ff080b90a7fb02778538b8da884f6aaa/detection_dataset_contract-1.0.3.tar.gz", hash = "sha256:2767534a87ba9c578a0fd0dbcc4c6e8ff669093136fd9ded8354b09788c5d6eb", size = 6431, upload-time = "2026-12-11T16:53:08.17Z" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pandera", extra = ["pandas"] },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e4/61/333ea01ef8b51a07c491b215229434082642675b040ff0a47e40b4cbf178/detection_dataset_contract-1.1.0.tar.gz", hash = "sha256:3ffb42fe345b6f506ebbf0c6fdf7d677f10a34ae8a7cacd523811576829460b4", size = 32893, upload-time = "2026-12-17T15:10:52.399Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/64/aad635caca307a2ab11cbc95b9807cbe08ffb2746761db1020cf0d1c64a1/detection_dataset_contract-1.0.3-py3-none-any.whl", hash = "sha256:cba972b817053713ed5c5a5b8c67eff7aaa621bcb145071761bc8f235113cd2f", size = 7334, upload-time = "2026-12-11T16:53:07.165Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/55/15b0d559165aef31ba74d6876cfdfe40724dd9fdce0290149e77b7759647/detection_dataset_contract-1.1.0-py3-none-any.whl", hash = "sha256:ec01fbfe569cd853f9382e560662f8a3fffb6e2a1fd52d7ed9785290e56d0040", size = 41085, upload-time = "2026-12-17T15:10:51.312Z" },
 ]
 
 [[package]]
@@ -536,7 +541,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "clearml", marker = "extra == 'clearml'", specifier = ">=1.13" },
-    { name = "detection-dataset-contract", specifier = ">=1.0.3,<2" },
+    { name = "detection-dataset-contract", specifier = ">=1.1.0,<2" },
     { name = "loguru", specifier = ">=0.7" },
     { name = "matplotlib", specifier = ">=3.7.3" },
     { name = "numpy", specifier = ">=1.26.0" },
@@ -1590,6 +1595,28 @@ wheels = [
 ]
 
 [[package]]
+name = "pandera"
+version = "0.34.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "pydantic" },
+    { name = "typeguard" },
+    { name = "typing-extensions" },
+    { name = "typing-inspect" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bf/56/6c86add6272b295ea77f629757c6d79a12ec30ac51e01a0428d6ff11224c/pandera-0.34.1.tar.gz", hash = "sha256:8907a976403757c5e05a73022d4c447c74844d01c6053667b9a2ca63f26c2fa6", size = 1066371, upload-time = "2026-10-06T15:16:29.118Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/53/e2/f86fdba3312c977beb39e7c3b29d1cdb43c508ed8278ff40aa329aa10611/pandera-0.34.1-py3-none-any.whl", hash = "sha256:fbcbd0aafeb8d69d7db0ab7990e89cbea31c2c5b8a5e9bde8b3a33f8678975a4", size = 535038, upload-time = "2026-10-06T15:16:27.372Z" },
+]
+
+[package.optional-dependencies]
+pandas = [
+    { name = "numpy" },
+    { name = "pandas" },
+]
+
+[[package]]
 name = "pathlib2"
 version = "2.3.7.post1"
 source = { registry = "https://pypi.org/simple" }
@@ -2554,12 +2581,37 @@ wheels = [
 ]
 
 [[package]]
+name = "typeguard"
+version = "4.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ae/ca/e9b1db4efec88d2d1ee8f0f6ba6319cec0ae1194762b6909c9cd7abcfafa/typeguard-4.7.0.tar.gz", hash = "sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c", size = 88483, upload-time = "2026-12-06T16:49:27.502Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl", hash = "sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674", size = 38022, upload-time = "2026-12-06T16:49:26.062Z" },
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "typing-inspect"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mypy-extensions" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dc/74/1789779d91f1961fa9438e9a8710cdae6bd138c80d7303996933d117264a/typing_inspect-0.9.0.tar.gz", hash = "sha256:b23fc42ff6f6ef6954e4852c1fb512cdd18dbea03134f91f856a95ccc9461f78", size = 13825, upload-time = "2023-05-24T20:25:47.612Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/65/f3/107a22063bf27bdccf2024833d3445f4eea42b2e598abfbd46f6a63b6cb0/typing_inspect-0.9.0-py3-none-any.whl", hash = "sha256:9ee6fc59062311ef8547596ab6b955e1b8aa46242d854bfc78f4f6b0eff35f9f", size = 8827, upload-time = "2023-05-24T20:25:45.287Z" },
 ]
 
 [[package]]
