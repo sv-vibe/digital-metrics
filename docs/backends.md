@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](backends.ru.md)
+[← Documentation index](README.md)
 
 # External metrics backends
+
+**English** · [Русский](./backends.ru.md) · [Latviešu](./backends.lv.md)
 
 To get numbers from an established metrics library — instead of this library's
 own `Evaluation` path — use the single entry point `compute_detection_metrics`.

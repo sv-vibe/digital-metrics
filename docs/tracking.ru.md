@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](tracking.md)
+[← Оглавление документации](README.ru.md)
 
 # Трекинг экспериментов (ClearML)
+
+[English](./tracking.md) · **Русский** · [Latviešu](./tracking.lv.md)
 
 `ClearMLTracker` переносит завершённый `Evaluation` в задачу
 [ClearML](https://clear.ml) — скаляры, артефакты, графики и логи, — чтобы прогоны

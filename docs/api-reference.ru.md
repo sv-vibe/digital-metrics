@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](api-reference.md)
+[← Оглавление документации](README.ru.md)
 
 # Справочник по API
+
+[English](./api-reference.md) · **Русский** · [Latviešu](./api-reference.lv.md)
 
 ```python
 Evaluation(
@@ -61,11 +63,11 @@ ev(split="val")   # предсказывает из best.pt, затем оцен
   `"continuous"`.
 - `confidence_optimization` — `"per_class"` (по умолчанию) подбирает порог для
   каждого класса; `"global"` выбирает единый порог в стиле YOLO, общий для всех
-  классов (см. раздел [Оптимизация порога уверенности](calibration.ru.md#оптимизация-порога-уверенности)).
+  классов (см. раздел [Оптимизация порога уверенности](calibration.ru.md)).
 - `backend` — `None` (по умолчанию) запускает нативный конвейер; `"ultralytics"` /
   `"torchmetrics"` заставляют `Evaluation` считать метрики сплита через
   соответствующую внешнюю библиотеку (см. раздел
-  [`Evaluation` с внешним бэкендом](backends.ru.md#evaluation-с-внешним-бэкендом)).
+  [`Evaluation` с внешним бэкендом](backends.ru.md)).
 - `predict_kwargs` — дополнительные аргументы, передаваемые в `model.predict`
   Ultralytics при авто-генерации предсказаний из `weights_path` (например,
   `{"conf": 0.25, "imgsz": 1280, "half": True, "augment": True}`). Игнорируется,

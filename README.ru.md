@@ -1,11 +1,11 @@
 # digital-metrics
 
+[English](./README.md) · **Русский** · [Latviešu](./README.lv.md)
+
 Библиотека оценки детекции объектов. Считает метрики по классам (precision,
 recall, F1, mAP50 / mAP75 / mAP50-95, каппа Коэна, доверительные интервалы
 Уилсона) из pandas DataFrame с эталонными и предсказанными рамками. На выходе —
 объекты `Metrics`, матрица ошибок, дашборды в Excel и графики CI.
-
-> 🇬🇧 English version: [README.md](README.md)
 
 ---
 
@@ -88,7 +88,7 @@ ev.get_dashboards(save_to_excel=True, path="dashboards")
 **Справочные материалы**
 
 - [Определения метрик](docs/metrics-definitions.ru.md) — IoU/TP/FP/FN, mAP, методы AP
-- [Почему P/R/F1 расходится с mAP](docs/why_prf1_differs.md) — с графиками (на английском)
+- [Почему P/R/F1 расходится с mAP](docs/why_prf1_differs.ru.md) — с графиком и пояснением
 - [Changelog](CHANGELOG.md)
 
 ---

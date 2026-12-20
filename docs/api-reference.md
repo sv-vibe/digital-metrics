@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](api-reference.ru.md)
+[← Documentation index](README.md)
 
 # API reference
+
+**English** · [Русский](./api-reference.ru.md) · [Latviešu](./api-reference.lv.md)
 
 ```python
 Evaluation(
@@ -99,3 +101,13 @@ ev = Evaluation(
 Each config's defaults mirror the flat-kwarg defaults, so `Evaluation(preds, split)`
 and `Evaluation(preds, split, scoring=ScoringConfig())` behave identically.
 `backend` stays a flat top-level argument.
+
+## Evaluate all rows with in-sample threshold selection
+
+```python
+ev(
+    split="all",
+    find_best_confs=True,
+    calibration_split=None,
+)
+```

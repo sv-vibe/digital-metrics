@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](metrics-definitions.ru.md)
+[← Documentation index](README.md)
 
 # Metric definitions
+
+**English** · [Русский](./metrics-definitions.ru.md) · [Latviešu](./metrics-definitions.lv.md)
 
 ## Standard metrics (YOLO-compatible)
 
@@ -64,3 +66,13 @@ which runs once at a single IoU threshold with optional confidence filtering and
 label-aware TP classification. YOLO does not expose per-threshold P/R/F1 in the
 same way. These metrics are intentionally custom. Do not try to make them
 numerically match YOLO's console output.
+
+## Choose an AP integration method
+
+```python
+from digital_metrics import Evaluation, APMethod
+
+ev = Evaluation(preds_df, split_df, ap_method="interp")
+
+ev = Evaluation(preds_df, split_df, ap_method="continuous")
+```

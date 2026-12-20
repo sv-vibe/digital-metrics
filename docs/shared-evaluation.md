@@ -1,5 +1,7 @@
 # Shared evaluation and comparison
 
+**English** · [Русский](./shared-evaluation.ru.md) · [Latviešu](./shared-evaluation.lv.md)
+
 The legacy `compute_map` continues to mutate supplied `Metrics`
 in place and return `None`, defaulting to continuous integration. `Evaluation`
 continues to default to interpolated AP.

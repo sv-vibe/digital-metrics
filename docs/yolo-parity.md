@@ -1,5 +1,7 @@
 # Backend-specific detection matching and AP
 
+**English** · [Русский](./yolo-parity.ru.md) · [Latviešu](./yolo-parity.lv.md)
+
 Native `Evaluation` supports independent greedy, IoU-prior and Hungarian
 assignment. Native `iou_prior` is not an exact Ultralytics validator replica.
 Ultralytics uses its validator assignment and AP integration; TorchMetrics uses

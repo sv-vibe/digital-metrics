@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](tracking.ru.md)
+[← Documentation index](README.md)
 
 # Experiment tracking (ClearML)
+
+**English** · [Русский](./tracking.ru.md) · [Latviešu](./tracking.lv.md)
 
 `ClearMLTracker` mirrors a finished `Evaluation` into a
 [ClearML](https://clear.ml) task — scalars, artifacts, plots and logs — so runs

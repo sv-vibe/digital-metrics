@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](metrics-definitions.md)
+[← Оглавление документации](README.ru.md)
 
 # Определения метрик
+
+[English](./metrics-definitions.md) · **Русский** · [Latviešu](./metrics-definitions.lv.md)
 
 ## Стандартные метрики (совместимы с YOLO)
 

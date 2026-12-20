@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](backends.md)
+[← Оглавление документации](README.ru.md)
 
 # Внешние бэкенды метрик
+
+[English](./backends.md) · **Русский** · [Latviešu](./backends.lv.md)
 
 Чтобы получить значения из устоявшейся библиотеки метрик — вместо собственного
 пути `Evaluation` — используйте единую точку входа `compute_detection_metrics`.
@@ -61,7 +63,7 @@ uv pip install "digital-metrics[torchmetrics]"
 P/R/F1 до ~0.05 — это структурное следствие того, как с одной и той же кривой
 выбирается и считывается одна рабочая точка (порог на класс против единого
 глобального; «сырая» precision против огибающей COCO). Объяснение с графиками —
-в [docs/why_prf1_differs.md](why_prf1_differs.md) (на английском).
+в [docs/why_prf1_differs.md](why_prf1_differs.ru.md) (на английском).
 
 ---
 
@@ -134,4 +136,4 @@ AP is backend-specific; native, Ultralytics and COCO matching and limits differ.
 Explicit thresholds retain confidence >= t and report observed TP/FP/FN.
 Unthresholded backend summaries have no observed counts; compatibility Metrics
 set counts_observed=False and Wilson intervals to NaN. TorchMetrics >=1.3.1 is
-the tested minimum. See [the current comparison](why_prf1_differs.md).
+the tested minimum. See [the current comparison](why_prf1_differs.ru.md).

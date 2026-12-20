@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](outputs.md)
+[← Оглавление документации](README.ru.md)
 
 # Результаты, дашборды и аудит ошибок
+
+[English](./outputs.md) · **Русский** · [Latviešu](./outputs.lv.md)
 
 ## `ev.metrics` — `dict[str, Metrics]`
 

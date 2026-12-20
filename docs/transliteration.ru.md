@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](transliteration.md)
+[← Оглавление документации](README.ru.md)
 
 # Транслитерированные метки модели
+
+[English](./transliteration.md) · **Русский** · [Latviešu](./transliteration.lv.md)
 
 При конвертации датасета перед обучением названия классов часто
 транслитерируются (`"Грязь на основе"` → `"Gryaz_na_osnove"`), поэтому модель

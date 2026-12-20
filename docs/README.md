@@ -1,6 +1,6 @@
-[🇷🇺 Русская версия](README.ru.md)
-
 # digital-metrics documentation
+
+**English** · [Русский](./README.ru.md) · [Latviešu](./README.lv.md)
 
 Full documentation for [`digital-metrics`](../README.md).
 
@@ -29,3 +29,5 @@ Full documentation for [`digital-metrics`](../README.md).
 | [Changelog](../CHANGELOG.md) | Release history |
 
 [Architecture decisions](adr/README.md) · [Maintenance and verification plan](plans/current-state.md)
+
+[Shared evaluation and comparison](shared-evaluation.md)
