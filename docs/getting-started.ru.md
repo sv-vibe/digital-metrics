@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](getting-started.md)
+[← Оглавление документации](README.ru.md)
 
 # Начало работы
+
+[English](./getting-started.md) · **Русский** · [Latviešu](./getting-started.lv.md)
 
 ```bash
 uv pip install digital-metrics

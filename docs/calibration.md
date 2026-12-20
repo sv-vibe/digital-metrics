@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](calibration.ru.md)
+[← Documentation index](README.md)
 
 # Confidence calibration
+
+**English** · [Русский](./calibration.ru.md) · [Latviešu](./calibration.lv.md)
 
 Find optimal confidence thresholds on the validation split, then evaluate
 on test — no in-sample optimism:

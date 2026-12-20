@@ -1,5 +1,7 @@
 # Backend-specific detection matching and AP
 
+[English](./yolo-parity.md) · **Русский** · [Latviešu](./yolo-parity.lv.md)
+
 Native `Evaluation` supports independent greedy, IoU-prior and Hungarian
 assignment. Native `iou_prior` is not an exact Ultralytics validator replica.
 Ultralytics uses its validator assignment and AP integration; TorchMetrics uses
@@ -30,7 +32,7 @@ P/R/F1 carry observed TP/FP/FN; unthresholded backend summary readouts are not
 observed counts. COCO limits retained detections to 100 per image/class; this
 limit is not imposed on Ultralytics input DataFrames.
 
-See [the detailed explanation](why_prf1_differs.md) and
+See [the detailed explanation](why_prf1_differs.ru.md) and
 [dated verification](review-remediation-2026-10-04.md). The small checked-in CSVs
 are synthetic examples; historical dataset aggregate parity claims are not
 asserted to be reproducible from them.

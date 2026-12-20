@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](transliteration.ru.md)
+[← Documentation index](README.md)
 
 # Transliterated model labels
+
+**English** · [Русский](./transliteration.ru.md) · [Latviešu](./transliteration.lv.md)
 
 Dataset converters often transliterate class names before training
 (`"Грязь на основе"` → `"Gryaz_na_osnove"`), so the model predicts Latin labels

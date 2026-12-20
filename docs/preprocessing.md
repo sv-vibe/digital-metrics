@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](preprocessing.ru.md)
+[← Documentation index](README.md)
 
 # Predictions preprocessing
+
+**English** · [Русский](./preprocessing.ru.md) · [Latviešu](./preprocessing.lv.md)
 
 Apply confidence filtering and/or custom NMS before evaluation by passing
 thresholds to the constructor:

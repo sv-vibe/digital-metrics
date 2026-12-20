@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](matching.ru.md)
+[← Documentation index](README.md)
 
 # Box matching strategies
+
+**English** · [Русский](./matching.ru.md) · [Latviešu](./matching.lv.md)
 
 ```python
 from digital_metrics import Evaluation, MatchingStrategy

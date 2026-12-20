@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](preprocessing.md)
+[← Оглавление документации](README.ru.md)
 
 # Предобработка предсказаний
+
+[English](./preprocessing.md) · **Русский** · [Latviešu](./preprocessing.lv.md)
 
 Фильтрацию по уверенности и/или кастомный NMS можно включить, передав пороги
 в конструктор:

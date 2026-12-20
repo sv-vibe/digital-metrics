@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](getting-started.ru.md)
+[← Documentation index](README.md)
 
 # Getting started
+
+**English** · [Русский](./getting-started.ru.md) · [Latviešu](./getting-started.lv.md)
 
 ```bash
 uv pip install digital-metrics

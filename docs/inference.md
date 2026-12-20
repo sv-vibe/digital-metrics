@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](inference.ru.md)
+[← Documentation index](README.md)
 
 # YOLO inference
+
+**English** · [Русский](./inference.ru.md) · [Latviešu](./inference.lv.md)
 
 If you have an Ultralytics model rather than a predictions table, run inference
 straight from the ground-truth DataFrame — `Evaluation.predict_to_dataframe`

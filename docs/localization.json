@@ -1,0 +1,18 @@
+[
+  "README.md",
+  "docs/README.md",
+  "docs/api-reference.md",
+  "docs/backends.md",
+  "docs/calibration.md",
+  "docs/getting-started.md",
+  "docs/inference.md",
+  "docs/matching.md",
+  "docs/metrics-definitions.md",
+  "docs/outputs.md",
+  "docs/preprocessing.md",
+  "docs/shared-evaluation.md",
+  "docs/tracking.md",
+  "docs/transliteration.md",
+  "docs/why_prf1_differs.md",
+  "docs/yolo-parity.md"
+]

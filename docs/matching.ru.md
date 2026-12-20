@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](matching.md)
+[← Оглавление документации](README.ru.md)
 
 # Стратегии сопоставления рамок
+
+[English](./matching.md) · **Русский** · [Latviešu](./matching.lv.md)
 
 Сопоставление предсказанных и эталонных рамок (box matching) доступно в трёх
 вариантах через параметр `matching_strategy`:

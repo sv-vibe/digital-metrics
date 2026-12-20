@@ -1,11 +1,11 @@
 # digital-metrics
 
+**English** · [Русский](./README.ru.md) · [Latviešu](./README.lv.md)
+
 Object detection evaluation library. Computes per-class detection metrics
 (precision, recall, F1, mAP50 / mAP75 / mAP50-95, Cohen's kappa, Wilson
 confidence intervals) from pandas DataFrames of ground-truth and predictions.
 Outputs `Metrics` objects, a confusion matrix, Excel dashboards, and CI plots.
-
-> 🇷🇺 Русская версия: [README.ru.md](README.ru.md)
 
 ---
 

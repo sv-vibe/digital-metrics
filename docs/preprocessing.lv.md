@@ -1,0 +1,20 @@
+# Prognožu priekšapstrāde
+
+[English](./preprocessing.md) · [Русский](./preprocessing.ru.md) · **Latviešu**
+
+Pirms novērtēšanas var atmest prognozes ar mazu pārliecību vai ar NMS samazināt pārklājošos prognožu skaitu. Norādiet sliekšņus konstruktorā. Saglabājiet sākotnējo tabulu, lai pārbaudītu, kuras rindas filtrs ir atmetis.
+
+```python
+ev = Evaluation(
+    preds_df,
+    split_df,
+    # Drop low-confidence predictions
+    preprocess_preds_conf_threshold=0.25,
+    # Suppress same-class box that is largely inside another (containment >= 0.8)
+    preprocess_preds_nms_containment_threshold=0.8,
+    # Suppress lower-confidence box when two different-class boxes overlap (IoU >= 0.5)
+    preprocess_preds_nms_iou_threshold=0.5,
+)
+```
+
+[Visas tēmas](README.lv.md)

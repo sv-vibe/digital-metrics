@@ -1,5 +1,7 @@
 # Why detection backends produce different metrics
 
+**English** · [Русский](./why_prf1_differs.ru.md) · [Latviešu](./why_prf1_differs.lv.md)
+
 AP is backend-specific. Native assignment, Ultralytics validator assignment,
 and COCO confidence-ordered assignment can produce different TP sequences.
 Ultralytics uses 101-point integration; COCO averages a precision envelope over

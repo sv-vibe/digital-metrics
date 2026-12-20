@@ -1,6 +1,6 @@
-[🇬🇧 English version](README.md)
-
 # Документация digital-metrics
+
+[English](./README.md) · **Русский** · [Latviešu](./README.lv.md)
 
 Полная документация к [`digital-metrics`](../README.ru.md).
 
@@ -25,7 +25,9 @@
 | Документ | Содержание |
 |---|---|
 | [Определения метрик](metrics-definitions.ru.md) | IoU / TP / FP / FN, mAP, методы интегрирования AP, отличия от YOLO |
-| [Почему P/R/F1 расходится с mAP](why_prf1_differs.md) | Рабочая точка против огибающей COCO, с графиками (на английском) |
+| [Почему P/R/F1 расходится с mAP](why_prf1_differs.ru.md) | Рабочая точка против огибающей COCO, с графиком и пояснением |
 | [Changelog](../CHANGELOG.md) | История релизов |
 
 [Архитектурные решения](adr/README.md) и [план сопровождения и проверки](plans/current-state.md).
+
+[Общая оценка и сравнение моделей](shared-evaluation.ru.md)

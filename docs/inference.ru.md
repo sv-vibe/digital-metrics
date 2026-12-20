@@ -1,6 +1,8 @@
-[← Оглавление документации](README.ru.md) · [🇬🇧 English version](inference.md)
+[← Оглавление документации](README.ru.md)
 
 # Инференс YOLO
+
+[English](./inference.md) · **Русский** · [Latviešu](./inference.lv.md)
 
 Если у вас есть модель Ultralytics, а не готовая таблица предсказаний, запустите
 инференс прямо из таблицы эталона — `Evaluation.predict_to_dataframe` замыкает

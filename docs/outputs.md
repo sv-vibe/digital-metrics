@@ -1,6 +1,8 @@
-[← Documentation index](README.md) · [🇷🇺 Русская версия](outputs.ru.md)
+[← Documentation index](README.md)
 
 # Outputs, dashboards and error audit
+
+**English** · [Русский](./outputs.ru.md) · [Latviešu](./outputs.lv.md)
 
 ## `ev.metrics` — `dict[str, Metrics]`
 
