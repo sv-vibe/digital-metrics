@@ -4,6 +4,8 @@
 
 IoU ir abu taisnstūru šķēluma laukums, dalīts ar apvienojuma laukumu. Precizitāte ir TP / (TP + FP), pilnīgums ir TP / (TP + FN), bet F1 ir abu rādītāju harmoniskais vidējais. AP raksturo precizitāti dažādās pilnīguma vērtībās. mAP ir vidējais AP pa klasēm. mAP50 izmanto IoU slieksni 0,50, savukārt mAP50–95 apkopo sliekšņus no 0,50 līdz 0,95 ar soli 0,05. Salīdzināšanai izmantojiet vienādu AP integrēšanas metodi.
 
+mAP aprēķinam izmanto nefiltrētās prognozes neatkarīgi no P/R/F1 aprēķina. Katram attēlam un klasei IoU matricu aprēķina vienreiz. Ar `iou_prior` pārus izvēlas dilstošā IoU secībā pie sliekšņa 0,50. Paaugstinot slieksni, patur tikai tos pārus, kuru IoU sasniedz jauno slieksni. Ar `greedy` un `hungarian` pāri var mainīties, tāpēc tos nosaka no jauna katram slieksnim.
+
 [Visas tēmas](README.lv.md)
 
 ## AP integrēšanas metodes izvēle

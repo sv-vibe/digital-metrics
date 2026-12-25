@@ -6,6 +6,7 @@ import pytest
 
 from digital_metrics import Evaluation
 from digital_metrics.matching import match_boxes
+from digital_metrics.scoring import confidence as confidence_module
 from digital_metrics.scoring import (
     find_best_confidences,
     find_best_global_confidence,
@@ -65,6 +66,38 @@ def test_global_confidence_is_single_shared_threshold(tiny_dataset) -> None:
 
 def test_global_confidence_empty_matches_returns_zero() -> None:
     assert find_best_global_confidence({}, ["class_a"]) == 0.0
+
+
+def test_global_confidence_batches_candidates_per_class(monkeypatch: pytest.MonkeyPatch) -> None:
+    matches = {
+        "cat": [_mk("cat", "cat", i / 64) for i in range(1, 65)],
+        "dog": [_mk("dog", "dog", 0.5)],
+    }
+    search = np.searchsorted
+    calls = 0
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return search(*args, **kwargs)
+
+    monkeypatch.setattr(np, "searchsorted", counted)
+    assert find_best_global_confidence(matches, ["cat", "dog"]) == 1 / 64
+    assert calls <= 2
+
+
+def test_global_confidence_compares_winners_across_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(confidence_module, "_GLOBAL_BLOCK_SIZE", 2)
+    matches = {
+        "cat": [_mk("cat", "cat", 1.0), _mk("cat", "cat", 0.75)],
+        "dog": [_mk("dog", "dog", 0.5), _mk("dog", "background", 0.25)],
+    }
+    assert find_best_global_confidence(matches, ["cat", "dog", "absent"]) == 0.5
+
+    # The second block only changes an all-false-positive class. Keep the
+    # higher threshold that already recovered every cat.
+    matches["dog"][0] = _mk("dog", "background", 0.5)
+    assert find_best_global_confidence(matches, ["cat", "dog", "absent"]) == 0.75
 
 
 def test_evaluation_global_mode_applies_one_threshold(tiny_dataset) -> None:
