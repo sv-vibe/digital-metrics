@@ -85,10 +85,10 @@ Each public call checks its current inputs because callers can change DataFrames
 
 ## Metric internals
 
-- **mAP**: predictions sorted by confidence per class; each image's IoU matrix is computed once per
-  class (`_precompute_image_matches`) and reused across the ten thresholds; the assignment kernel
-  runs per threshold; cumulative TP/FP form the P-R curve. AP is NaN for classes with no GT in
-  the evaluated split, so class averages use `nanmean`.
+- **mAP** sorts predictions by confidence per class and reuses each image's IoU matrix across ten
+  thresholds. IoU-prior assigns once at 0.50 and filters the matched IoUs at higher thresholds.
+  Greedy and Hungarian assign separately at each threshold. Cumulative TP/FP form the P-R curve.
+  AP is NaN for classes with no GT in the evaluated split, so class averages use `nanmean`.
 - **AP `interp`** (Evaluation default): 101-point COCO interpolation with Ultralytics sentinels
   (`mpre[0]=1.0`, `mrec[-1]=recall[-1]+1e-4`), `scipy.integrate.trapezoid`; 0.0 on empty recall.
 - **AP `continuous`**: VOC 2010+ rectangle area with `(0,0)`/`(1,0)` sentinels and a right-to-left
@@ -98,8 +98,9 @@ Each public call checks its current inputs because callers can change DataFrames
 - **IoU-prior**: all same-label pairs with IoU >= threshold sorted by IoU, assigned greedily;
   confidence plays no role. In `compute_map` results keep confidence-sorted order.
 - **Hungarian**: `scipy.optimize.linear_sum_assignment` on negative IoU, O(N^3) per image.
-- **Calibration**: `per_class` tunes one threshold per class; `global` picks one max-mean-F1
-  threshold. A warning is logged when a chosen threshold equals the minimum prediction confidence.
+- **Calibration** in `per_class` mode tunes one threshold per class. In `global` mode, the native
+  engine looks up per-class F1 for blocks of observed scores and picks the highest threshold
+  that maximises mean F1. A warning is logged when a threshold equals the minimum prediction confidence.
 - **Ultralytics backend**: numpy port of `BaseValidator.match_predictions` + `box_iou`, then
   Ultralytics `ap_per_class`. Unthresholded P/R/F1 are read off the smoothed 1000-point curve at
   the global max-mean-F1 point (IoU 0.50). CM via a port of `ConfusionMatrix.process_batch`

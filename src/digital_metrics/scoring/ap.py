@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal
 
@@ -130,44 +131,37 @@ def _precompute_image_matches(
     return matches
 
 
-def _assign_tp_fp(
+def _threshold_assignments(
     image_matches: list[_ImageMatch],
     n: int,
-    thr: float,
     strategy: MatchingStrategy,
-) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.float32]]:
-    """Per-class, per-image TP/FP assignment for the mAP precision-recall curve.
+) -> Iterator[tuple[float, npt.NDArray[np.float32], npt.NDArray[np.float32]]]:
+    """Yield per-class TP/FP flags in confidence order, including FPs on empty images."""
+    if strategy == "iou_prior":
+        # A higher cutoff keeps a prefix of the same stable, descending IoU
+        # order. Lower-IoU edges can never displace an already accepted pair.
+        matched_iou = np.full(n, -np.inf, dtype=np.float64)
+        floor = min(_IOU_THRESHOLDS)
+        for idx, matrix in image_matches:
+            if matrix is None:
+                continue
+            for pred, gt in assign_iou_prior(matrix, floor):
+                matched_iou[idx[pred]] = matrix[pred, gt]
+        for thr in _IOU_THRESHOLDS:
+            tp = (matched_iou >= thr).astype(np.float32)
+            yield thr, tp, 1.0 - tp
+        return
 
-    Runs the configured ``strategy`` kernel at IoU threshold ``thr`` over the
-    precomputed per-image IoU matrices (see :func:`_precompute_image_matches`).
-    Labels need no checking — ``compute_map`` already works one class at a time.
-    A prediction matched to a GT is a TP, everything else (including predictions
-    on images with no GT of this class) is an FP.  Results stay in the
-    confidence-sorted global index order so the cumulative P-R curve is correct.
-    """
-    tp = np.zeros(n, dtype=np.float32)
-    fp = np.zeros(n, dtype=np.float32)
-
-    for idx, iou_matrix in image_matches:
-        if iou_matrix is None:
-            fp[idx] = 1.0
-            continue
-
-        if strategy == "hungarian":
-            pairs = assign_hungarian(iou_matrix, thr)
-        elif strategy == "iou_prior":
-            pairs = assign_iou_prior(iou_matrix, thr)
-        else:
-            pairs = assign_greedy(iou_matrix, thr)
-
-        matched_local = {pred_i for pred_i, _ in pairs}
-        for local_i, global_i in enumerate(idx):
-            if local_i in matched_local:
-                tp[global_i] = 1.0
-            else:
-                fp[global_i] = 1.0
-
-    return tp, fp
+    # Removing a candidate can change other assignments in these strategies.
+    assign = assign_hungarian if strategy == "hungarian" else assign_greedy
+    for thr in _IOU_THRESHOLDS:
+        tp = np.zeros(n, dtype=np.float32)
+        for idx, matrix in image_matches:
+            if matrix is None:
+                continue
+            for pred, _ in assign(matrix, thr):
+                tp[idx[pred]] = 1.0
+        yield thr, tp, 1.0 - tp
 
 
 def _compute_map_with_observations(
@@ -250,11 +244,7 @@ def _map_validated(
 
         # Compute each image's IoU matrix once, then reuse it across all thresholds.
         image_matches = _precompute_image_matches(pred_boxes, pred_img_ids, gt_by_img)
-        n_preds = len(pred_boxes)
-
-        for thr in _IOU_THRESHOLDS:
-            tp, fp = _assign_tp_fp(image_matches, n_preds, thr, strategy)
-
+        for thr, tp, fp in _threshold_assignments(image_matches, len(pred_boxes), strategy):
             tp_cum = np.cumsum(tp)
             fp_cum = np.cumsum(fp)
             rec = tp_cum / max(npos, 1)

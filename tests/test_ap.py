@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from digital_metrics.scoring import APMethod, compute_ap, compute_map
+from digital_metrics.scoring import ap as ap_module
 from digital_metrics.types import Metrics
 
 _BBOX = ["bbox_x_tl", "bbox_y_tl", "bbox_x_br", "bbox_y_br"]
@@ -243,10 +244,69 @@ def test_compute_map_strategy_greedy_vs_iou_prior() -> None:
     m_greedy: dict[str, Metrics] = {"cat": Metrics()}
     compute_map(gt, preds, m_greedy, strategy="greedy")
     assert m_greedy["cat"].ap50 == pytest.approx(1.0, abs=1e-6)
+    # Above 0.80 the second prediction can claim the GT, giving AP=0.5.
+    assert m_greedy["cat"].ap50_95 == pytest.approx((7 + 3 * 0.5) / 10)
 
     m_iou: dict[str, Metrics] = {"cat": Metrics()}
     compute_map(gt, preds, m_iou, strategy="iou_prior")
     assert m_iou["cat"].ap50 == pytest.approx(0.5, abs=1e-3)
+
+
+def test_iou_prior_assigns_once_per_image_across_ap_thresholds(monkeypatch: pytest.MonkeyPatch) -> None:
+    gt = pd.DataFrame([(image, "cat", 0, 0, 20, 10, "test") for image in ("a", "b")], columns=_GT_COLS)
+    preds = pd.DataFrame(
+        [
+            ("a", "cat", 0, 0, 10, 10, 0.9),  # wins the IoU 0.50 tie in a
+            ("empty", "cat", 0, 0, 20, 10, 0.8),
+            ("b", "cat", 0, 0, 15, 10, 0.7),  # survives through 0.75
+            ("a", "cat", 10, 0, 20, 10, 0.6),
+        ],
+        columns=_PRED_COLS,
+    )
+    assign = ap_module.assign_iou_prior
+    calls = 0
+
+    def counted(matrix: np.ndarray, threshold: float) -> list[tuple[int, int]]:
+        nonlocal calls
+        calls += 1
+        return assign(matrix, threshold)
+
+    monkeypatch.setattr(ap_module, "assign_iou_prior", counted)
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, ["a", "b", "empty"], strategy="iou_prior")
+
+    # AP is 5/6 at 0.50, 1/6 at each of 0.55 through 0.75, then zero.
+    assert metrics["cat"].ap50 == pytest.approx(5 / 6)
+    assert metrics["cat"].ap75 == pytest.approx(1 / 6)
+    assert metrics["cat"].ap50_95 == pytest.approx(1 / 6)
+    assert calls == 2
+
+
+def test_iou_prior_preserves_overlaps_just_below_threshold() -> None:
+    gt = pd.DataFrame([("a", "cat", 0, 0, 20, 10, "test")], columns=_GT_COLS)
+    # IoU (15 - 1e-7) / 20 rounds up to 0.75 if the overlap is stored in float32.
+    preds = pd.DataFrame([("a", "cat", 1e-7, 0, 15, 10, 0.9)], columns=_PRED_COLS)
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, strategy="iou_prior")
+    assert metrics["cat"].ap75 == 0.0
+    assert metrics["cat"].ap50_95 == pytest.approx(0.5)
+
+
+def test_hungarian_rematches_when_a_higher_threshold_removes_pairs() -> None:
+    gt = pd.DataFrame(
+        [("a", "cat", 2, 0, 12, 10, "test"), ("a", "cat", 4, 0, 14, 10, "test")],
+        columns=_GT_COLS,
+    )
+    preds = pd.DataFrame(
+        [("a", "cat", 2, 0, 12, 10, 0.9), ("a", "cat", 0, 0, 10, 10, 0.8)],
+        columns=_PRED_COLS,
+    )
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, strategy="hungarian")
+    # Two IoU=2/3 matches maximise cardinality at 0.50. At 0.75 only the
+    # perfect pair remains, even though neither box was paired with its twin.
+    assert metrics["cat"].ap50 == pytest.approx(1.0)
+    assert metrics["cat"].ap75 == pytest.approx(0.5)
 
 
 def test_compute_map_strategy_hungarian_perfect() -> None:

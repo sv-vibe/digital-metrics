@@ -19,17 +19,14 @@
 
 ## mAP
 
-mAP is computed **independently** from the per-threshold matching used for P/R/F1.
-It uses `_raw_preds_df` (unpreprocessed predictions) and runs its own inner matching
-loop for each IoU threshold, mirroring the Ultralytics two-path design:
+mAP uses unfiltered predictions (`_raw_preds_df`) **independently** of P/R/F1 matching.
 
-- Sort all predictions by confidence descending (globally per class).
-- Compute each image's pred↔GT IoU matrix once per class (`_precompute_image_matches`)
-  and reuse it across all ten thresholds — the IoU is threshold-independent, so this
-  avoids ~10x redundant IoU work (the assignment kernel still runs per threshold).
-- For each IoU threshold in `[0.50, 0.55, …, 0.95]` (10 values):
-  - Match using the configured `strategy` (greedy, iou_prior, or hungarian).
-  - Accumulate cumulative TP/FP → precision-recall curve.
+- Sort predictions by descending confidence within each class.
+- Compute each image's IoU matrix once per class for all ten thresholds from 0.50 to 0.95.
+- With `iou_prior`, match in descending IoU order at 0.50. At each higher threshold,
+  keep the pairs whose IoU reaches that threshold. With `greedy` and `hungarian`,
+  repeat matching at each threshold because the winning pairs can change.
+- Accumulate TP and FP in confidence order to build a precision-recall curve at each threshold.
 - **AP** — area under P-R curve, method configurable (see AP Methods below).
 - **mAP50** — AP at IoU = 0.50
 - **mAP75** — AP at IoU = 0.75

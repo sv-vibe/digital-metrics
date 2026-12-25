@@ -6,6 +6,7 @@ import numpy.typing as npt
 from ..types import PredictMatch
 
 ConfidenceOptimization = Literal["per_class", "global"]
+_GLOBAL_BLOCK_SIZE = 65_536
 
 
 def find_best_confidences(
@@ -84,10 +85,10 @@ def find_best_global_confidence(
         A single confidence threshold to apply to all classes. Returns 0.0 when
         there are no detections to threshold.
     """
-    # Per class: detection confidences (ascending) with suffix-cumulative
-    # TP/FP counts, so the counts for "confidence >= t" are a single lookup.
+    # Store the F1 of each confidence-sorted suffix, including the empty
+    # suffix for thresholds above a class's maximum score.
     FloatArray = npt.NDArray[np.float64]
-    per_class: list[tuple[FloatArray, FloatArray, FloatArray, int]] = []
+    per_class: list[tuple[FloatArray, FloatArray]] = []
     candidate_thresholds: set[float] = set()
 
     for c in classes:
@@ -107,7 +108,10 @@ def find_best_global_confidence(
         cum_tp = np.cumsum(is_tp[::-1])[::-1]
         cum_fp = np.cumsum((1.0 - is_tp)[::-1])[::-1]
 
-        per_class.append((confidences, cum_tp, cum_fp, n_positives))
+        precision = cum_tp / np.maximum(cum_tp + cum_fp, 1e-6)
+        recall = cum_tp / max(n_positives, 1e-6)
+        f1 = 2.0 * precision * recall / np.maximum(precision + recall, 1e-6)
+        per_class.append((confidences, np.append(f1, 0.0)))
         candidate_thresholds.update(confidences.tolist())
 
     if not per_class:
@@ -115,22 +119,20 @@ def find_best_global_confidence(
 
     best_threshold = 0.0
     best_mean_f1 = -1.0
-    for t in sorted(candidate_thresholds, reverse=True):
-        f1_sum = 0.0
-        for confidences, cum_tp, cum_fp, n_positives in per_class:
-            idx = int(np.searchsorted(confidences, t, side="left"))
-            if idx >= len(confidences):
-                continue  # no detection clears the threshold → F1 = 0
-            tp = cum_tp[idx]
-            fp = cum_fp[idx]
-            precision = tp / max(tp + fp, 1e-6)
-            recall = tp / max(n_positives, 1e-6)
-            f1_sum += 2.0 * precision * recall / max(precision + recall, 1e-6)
-
-        mean_f1 = f1_sum / len(per_class)
-        if mean_f1 > best_mean_f1:
-            best_mean_f1 = mean_f1
-            best_threshold = t
+    # Bound temporary arrays and add classes in their original order. Descending
+    # blocks and a strict improvement keep the highest threshold on an F1 tie.
+    candidates = np.array(sorted(candidate_thresholds, reverse=True), dtype=np.float64)
+    for start in range(0, len(candidates), _GLOBAL_BLOCK_SIZE):
+        block = candidates[start : start + _GLOBAL_BLOCK_SIZE]
+        mean_f1 = np.zeros_like(block)
+        for confidences, suffix_f1 in per_class:
+            # The left edge includes all predictions tied at the threshold.
+            mean_f1 += suffix_f1[np.searchsorted(confidences, block, side="left")]
+        mean_f1 /= len(per_class)
+        winner = int(np.argmax(mean_f1))
+        if mean_f1[winner] > best_mean_f1:
+            best_mean_f1 = float(mean_f1[winner])
+            best_threshold = float(block[winner])
 
     return best_threshold
 
