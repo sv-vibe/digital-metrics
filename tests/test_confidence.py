@@ -86,6 +86,19 @@ def test_global_confidence_batches_candidates_per_class(monkeypatch: pytest.Monk
     assert calls <= 2
 
 
+def test_global_confidence_preserves_class_order_when_summing_f1() -> None:
+    # At 0.75 the class F1 scores are (2/3, 1/2, 2/5). At 0.50 they are
+    # (1/2, 2/5, 2/3). The original scalar sum rounds differently by order.
+    bg = "background"
+    matches = {
+        "a": [_mk("a", "a", 0.75), _mk("a", bg, 0.75), _mk("a", bg, 0.50)],
+        "b": [_mk("b", "b", 0.75), _mk("b", bg, 0.75), _mk("b", bg, 0.75), _mk("b", bg, 0.50)],
+        "c": [_mk("c", "c", 0.75), _mk("c", bg, 0.75), _mk("c", bg, 0.75), _mk("c", "c", 0.50)],
+    }
+    assert find_best_global_confidence(matches, ["a", "b", "c"]) == 0.50
+    assert find_best_global_confidence(matches, ["c", "b", "a"]) == 0.75
+
+
 def test_global_confidence_compares_winners_across_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(confidence_module, "_GLOBAL_BLOCK_SIZE", 2)
     matches = {
