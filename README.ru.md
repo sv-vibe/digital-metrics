@@ -75,7 +75,7 @@ ev.get_dashboards(save_to_excel=True, path="dashboards")
 
 - [Начало работы](docs/getting-started.ru.md) — установка, схема данных, валидация, быстрый старт
 - [Калибровка порогов уверенности](docs/calibration.ru.md) — калибровка на валидации, по классам и глобально
-- [Стратегии сопоставления рамок](docs/matching.ru.md) — `iou_prior` / `greedy` / `hungarian`
+- [Стратегии сопоставления рамок](docs/matching.ru.md) — `ultralytics` / `greedy` / `iou_prior` / `hungarian`
 - [Предобработка предсказаний](docs/preprocessing.ru.md) — фильтр по уверенности + кастомный NMS
 - [Транслитерированные метки модели](docs/transliteration.ru.md) — восстановление меток эталона по транслиту
 - [Воспроизведение метрик YOLO](docs/yolo-parity.ru.md) — настройки, совпадающие с Ultralytics

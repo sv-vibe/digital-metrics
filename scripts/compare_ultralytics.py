@@ -14,8 +14,8 @@ test split:
 To make the comparison exact we mirror what ``compute_map`` does internally
 (see src/digital_metrics/ap.py): evaluate on the ``test`` GT split and keep only the
 predictions whose ``image_name`` appears in that split. Our library is then run
-with the documented YOLO recipe (``matching_strategy="iou_prior"``,
-``ap_method="interp"``), which is the per-class equivalent of Ultralytics'
+with the documented YOLO recipe (``matching_strategy="ultralytics"``,
+``ap_method="ultralytics"``), which is the per-class equivalent of Ultralytics'
 ``match_predictions``.
 
 Run:
@@ -134,13 +134,13 @@ def main() -> None:
     ult_ap5095 = {idx_to_class[i]: float(row.mean()) for i, row in ult_ap.items()}
 
     # ── Our library (documented YOLO recipe) ─────────────────────────────────
-    logger.info("Computing AP with our library (iou_prior / interp)...")
+    logger.info("Computing AP with our library (ultralytics / ultralytics)...")
     ev = Evaluation(
         preds_df=preds_df,
         split_df=gt_df,
         iou_threshold=0.5,
-        matching_strategy="iou_prior",
-        ap_method="interp",
+        matching_strategy="ultralytics",
+        ap_method="ultralytics",
     )
     ev(split=SPLIT, find_best_confs=False)
     ours_ap50 = {c: m.ap50 for c, m in ev.metrics.items() if not np.isnan(m.ap50)}

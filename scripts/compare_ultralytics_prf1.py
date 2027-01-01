@@ -8,7 +8,7 @@ Instead both sides are produced from the *same* GT / prediction boxes:
   (a faithful per-threshold re-match) and metric code
   (``ultralytics.utils.metrics.ap_per_class``), so the P/R/F1 are *theirs*.
 * Our side: ``metrics.Evaluation`` at the equivalent operating point —
-  ``matching_strategy="iou_prior"`` (the per-class equivalent of Ultralytics'
+  ``matching_strategy="ultralytics"`` (the per-class equivalent of Ultralytics'
   ``match_predictions``), ``confidence_optimization="global"`` (one YOLO-style
   threshold shared by all classes), with in-sample threshold selection on the
   same ``test`` split (``find_best_confs=True``), mirroring how Ultralytics picks
@@ -62,13 +62,13 @@ def main() -> None:
     ult = compute_ultralytics_metrics(test_gt, test_preds, classes=classes)
     ult_prf1 = {c: (m.precision, m.recall, m.f1) for c, m in ult.items()}
 
-    # ── Our side: iou_prior + global YOLO-style threshold, in-sample on test ──
-    logger.info("Computing P/R/F1 with our library (iou_prior, global conf)...")
+    # ── Our side: ultralytics + global YOLO-style threshold, in-sample on test ──
+    logger.info("Computing P/R/F1 with our library (ultralytics, global conf)...")
     ev = Evaluation(
         preds_df=preds_df,
         split_df=gt_df,
         iou_threshold=IOU_THRESHOLD,
-        matching_strategy="iou_prior",
+        matching_strategy="ultralytics",
         confidence_optimization="global",
     )
     ev(split=SPLIT, find_best_confs=True)  # in-sample global max-mean-F1 threshold

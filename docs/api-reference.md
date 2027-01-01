@@ -11,11 +11,11 @@ Evaluation(
     iou_threshold: float = 0.5,
     preprocess: bool = False,       # deduplicate near-identical GT boxes
     skip_cohen_kappa: bool = True,  # kappa is expensive; enable only when needed
-    matching_strategy: MatchingStrategy = "iou_prior",  # "iou_prior" | "greedy" | "hungarian"
+    matching_strategy: MatchingStrategy = "ultralytics",  # "ultralytics" | "greedy" | "iou_prior" | "hungarian"
     preprocess_preds_conf_threshold: float | None = None,
     preprocess_preds_nms_containment_threshold: float | None = None,
     preprocess_preds_nms_iou_threshold: float | None = None,
-    ap_method: APMethod = "interp",                              # "interp" | "continuous"
+    ap_method: APMethod = "ultralytics",                 # "ultralytics" | "interp" | "continuous"
     confidence_optimization: ConfidenceOptimization = "per_class",  # "per_class" | "global"
     weights_path: str | None = None,   # YOLO weights to auto-predict from when preds_df is None
     backend: Backend | None = None,    # None = native; "ultralytics" | "torchmetrics"
@@ -25,7 +25,8 @@ Evaluation(
 )
 ```
 
-The defaults are YOLO-like (`matching_strategy="iou_prior"`, `ap_method="interp"`).
+With the defaults (`matching_strategy="ultralytics"`, `ap_method="ultralytics"`), AP equals
+Ultralytics 8.4.219 and later for the same boxes.
 
 `preds_df` accepts a DataFrame, a CSV path, or `None`. Pass `None` together with
 `weights_path` to run the **whole pipeline from weights** — the first call

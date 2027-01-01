@@ -25,7 +25,7 @@ def test_legacy_public_defaults() -> None:
     ]
     assert signature.parameters["method"].default == "continuous"
     assert signature.parameters["strategy"].default == "greedy"
-    assert inspect.signature(Evaluation).parameters["ap_method"].default == "interp"
+    assert inspect.signature(Evaluation).parameters["ap_method"].default == "ultralytics"
     assert Metrics().cohen_kappa == 0
 
 

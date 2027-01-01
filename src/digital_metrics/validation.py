@@ -48,11 +48,11 @@ def validate_option(name: str, value: str, allowed: Sequence[str]) -> None:
 
 
 def validate_matching_strategy(value: str) -> None:
-    validate_option("matching_strategy", value, ("greedy", "iou_prior", "hungarian"))
+    validate_option("matching_strategy", value, ("ultralytics", "greedy", "iou_prior", "hungarian"))
 
 
 def validate_ap_method(value: str) -> None:
-    validate_option("ap_method", value, ("interp", "continuous"))
+    validate_option("ap_method", value, ("ultralytics", "interp", "continuous"))
 
 
 def in_unit_interval(value: float) -> bool:

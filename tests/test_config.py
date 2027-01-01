@@ -18,8 +18,8 @@ from digital_metrics import (
 def test_config_defaults_match_flat_defaults() -> None:
     s = ScoringConfig()
     assert s.iou_threshold == 0.5
-    assert s.matching_strategy == "iou_prior"
-    assert s.ap_method == "interp"
+    assert s.matching_strategy == "ultralytics"
+    assert s.ap_method == "ultralytics"
     assert s.confidence_optimization == "per_class"
     assert s.skip_cohen_kappa is True
 

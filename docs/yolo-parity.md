@@ -2,12 +2,18 @@
 
 **English** · [Русский](./yolo-parity.ru.md) · [Latviešu](./yolo-parity.lv.md)
 
-Native `Evaluation` supports independent greedy, IoU-prior and Hungarian
-assignment. Native `iou_prior` is not an exact Ultralytics validator replica.
-Ultralytics uses its validator assignment and AP integration; TorchMetrics uses
-COCO confidence-ordered matching, precision envelopes and maxDet limits.
-Therefore neither identical inputs nor an identically named integration method
-guarantees backend AP parity.
+With its defaults, `matching_strategy="ultralytics"` and `ap_method="ultralytics"`,
+native `Evaluation` gives the AP50, AP75 and AP50-95 of Ultralytics 8.4.219 and
+later for the same boxes, without installing it. Exceptions are an IoU within
+float32 rounding of a threshold and boxes of one image listed out of confidence
+order: Ultralytics takes them in the given order, native scoring sorts them.
+`model.val()` can still differ because it runs its own inference, NMS and limit on
+boxes per image. Native precision, recall and F1 use a different operating point:
+see [Metrics definitions](metrics-definitions.md).
+
+`greedy`, `iou_prior` and `hungarian`, and the `interp` and `continuous` AP methods,
+do not guarantee parity. TorchMetrics uses COCO confidence-ordered matching and
+keeps at most 100 boxes per image and class.
 
 For backend comparisons, score the same complete GT and prediction scope with
 the same backend and installed backend version. Confidence filtering and NMS can

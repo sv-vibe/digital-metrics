@@ -26,8 +26,8 @@ class ScoringConfig:
     """
 
     iou_threshold: float = 0.5
-    matching_strategy: MatchingStrategy = "iou_prior"
-    ap_method: APMethod = "interp"
+    matching_strategy: MatchingStrategy = "ultralytics"
+    ap_method: APMethod = "ultralytics"
     confidence_optimization: ConfidenceOptimization = "per_class"
     skip_cohen_kappa: bool = True
 

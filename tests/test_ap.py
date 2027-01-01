@@ -350,3 +350,56 @@ def test_ap_interp_lower_than_continuous_for_imperfect_curve() -> None:
     ap_cont = compute_ap(recall, precision, method="continuous")
     ap_interp = compute_ap(recall, precision, method="interp")
     assert ap_cont != pytest.approx(ap_interp, abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    ("recall", "precision", "expected"),
+    [
+        ([], [], 0.0),
+        ([1.0], [1.0], 1.0),
+        # Recall points 0.00–0.50 see precision 1, points 0.51–1.00 see 2/3.
+        ([0.5, 0.5, 1.0], [1.0, 0.5, 2 / 3], (51 + 50 * 2 / 3) / 101),
+        # Nothing reaches the points past 0.50.
+        ([0.5], [1.0], 51 / 101),
+    ],
+)
+def test_ultralytics_ap_averages_envelope_at_first_detection(
+    recall: list[float], precision: list[float], expected: float
+) -> None:
+    assert compute_ap(np.array(recall), np.array(precision), method="ultralytics") == pytest.approx(expected)
+
+
+def test_ultralytics_strategy_gives_the_object_to_the_confident_box() -> None:
+    gt = pd.DataFrame([("img", "cat", 0, 0, 100, 100, "test")], columns=_GT_COLS)
+    preds = pd.DataFrame(
+        [("img", "cat", 0, 0, 85, 100, 0.005), ("img", "cat", 0, 0, 80, 100, 0.94)],  # IoU 0.85 and 0.80
+        columns=_PRED_COLS,
+    )
+    ap50 = {}
+    for strategy in ("ultralytics", "iou_prior"):
+        metrics = {"cat": Metrics()}
+        compute_map(gt, preds, metrics, method="ultralytics", strategy=strategy)
+        ap50[strategy] = metrics["cat"].ap50
+    assert ap50 == pytest.approx({"ultralytics": 1.0, "iou_prior": 0.5})
+
+
+def test_ultralytics_strategy_ranks_equal_confidences_by_image_name() -> None:
+    """Row order across images does not change AP; only image "a" holds the object."""
+    gt = pd.DataFrame([("a", "cat", 0, 0, 100, 100, "test")], columns=_GT_COLS)
+    rows = [("a", "cat", 0, 0, 100, 100, 0.5), *((f"b{i}", "cat", 0, 0, 100, 100, 0.5) for i in range(40))]
+    images = ["a", *(f"b{i}" for i in range(40))]
+    for order in (rows, rows[::-1]):
+        metrics = {"cat": Metrics()}
+        compute_map(
+            gt, pd.DataFrame(order, columns=_PRED_COLS), metrics, images, method="ultralytics", strategy="ultralytics"
+        )
+        assert metrics["cat"].ap50 == pytest.approx(1.0)
+
+
+def test_ultralytics_ap_reaches_recall_points_exactly() -> None:
+    """Nine of ten objects found: recall 0.9 must count at the 0.90 point, which float32 recall misses."""
+    gt = pd.DataFrame([(f"i{k}", "cat", 0, 0, 10, 10, "test") for k in range(10)], columns=_GT_COLS)
+    preds = pd.DataFrame([(f"i{k}", "cat", 0, 0, 10, 10, 0.9 - k / 100) for k in range(9)], columns=_PRED_COLS)
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, method="ultralytics", strategy="ultralytics")
+    assert metrics["cat"].ap50 == pytest.approx(91 / 101)
