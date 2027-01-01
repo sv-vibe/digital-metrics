@@ -403,3 +403,24 @@ def test_ultralytics_ap_reaches_recall_points_exactly() -> None:
     metrics = {"cat": Metrics()}
     compute_map(gt, preds, metrics, method="ultralytics", strategy="ultralytics")
     assert metrics["cat"].ap50 == pytest.approx(91 / 101)
+
+
+def test_ultralytics_strategy_keeps_row_order_of_equal_confidences() -> None:
+    """At each confidence the hits are listed before the misses, which fixes the precision-recall curve."""
+    boxes = [(20 * k, 0, 20 * k + 10, 10) for k in range(400)]
+    gt = pd.DataFrame([("img", "cat", *box, "test") for box in boxes[:200]], columns=_GT_COLS)
+    scores = [0.9 if k % 2 else 0.5 for k in range(400)]
+    preds = pd.DataFrame([("img", "cat", *box, s) for box, s in zip(boxes, scores, strict=True)], columns=_PRED_COLS)
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, method="ultralytics", strategy="ultralytics")
+    # 100 hits, 100 misses, 100 hits, 100 misses: precision 1 up to recall 0.50, then 2/3.
+    assert metrics["cat"].ap50 == pytest.approx((51 + 50 * 2 / 3) / 101)
+
+
+def test_ultralytics_strategy_ranks_categorical_image_names_as_text() -> None:
+    gt = pd.DataFrame([("10", "cat", 0, 0, 10, 10, "test")], columns=_GT_COLS)
+    preds = pd.DataFrame([("2", "cat", 0, 0, 10, 10, 0.5), ("10", "cat", 0, 0, 10, 10, 0.5)], columns=_PRED_COLS)
+    preds["image_name"] = pd.Categorical(preds["image_name"], categories=["2", "10"])
+    metrics = {"cat": Metrics()}
+    compute_map(gt, preds, metrics, ["2", "10"], method="ultralytics", strategy="ultralytics")
+    assert metrics["cat"].ap50 == pytest.approx(1.0)

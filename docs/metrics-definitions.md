@@ -50,15 +50,13 @@ Three AP integration methods are available via `ap_method=` on `Evaluation`. The
   first detection that reaches each of 101 equally-spaced recall points and
   averages it. Points past the maximum recall count as zero. Equals Ultralytics
   8.4.219 and later.
-- **`"interp"`** — the 101-point trapezoid that Ultralytics used before 8.4.219,
-  with its sentinels (`mpre[0] = 1.0`, `mrec[-1] = recall[-1] + 1e-4`),
+- **`"interp"`** — a 101-point interpolated trapezoid, close but not equal to
+  Ultralytics before 8.4.219, with sentinels (`mpre[0] = 1.0`, `mrec[-1] = recall[-1] + 1e-4`),
   integrates with `np.trapezoid` over 101 equally-spaced recall points. Returns
   0.0 on empty recall.
 - **`"continuous"`** — VOC 2010+ rectangle-area integration. Prepends `(0, 0)`
   and appends `(1, 0)` sentinels, right-to-left precision envelope, sums rectangle
   areas at recall change points.
-
-On the fixture dataset `interp` and `continuous` differ by ≤ 0.001 on mean mAP50.
 
 ## What is NOT identical to YOLO
 
@@ -72,6 +70,8 @@ numerically match YOLO's console output.
 
 ```python
 from digital_metrics import Evaluation, APMethod
+
+ev = Evaluation(preds_df, split_df, ap_method="ultralytics")
 
 ev = Evaluation(preds_df, split_df, ap_method="interp")
 

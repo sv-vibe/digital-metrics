@@ -88,7 +88,7 @@ def test_excel_literal_labels_and_suffix(tmp_path: Path) -> None:
     assert len(list(tmp_path.glob("*.png"))) == 8
 
 
-@pytest.mark.parametrize("strategy", ["greedy", "iou_prior", "hungarian"])
+@pytest.mark.parametrize("strategy", ["ultralytics", "greedy", "iou_prior", "hungarian"])
 def test_wrong_class_one_cm_event(strategy: str) -> None:
     gt, preds = frames()
     preds["instance_label"] = "dog"

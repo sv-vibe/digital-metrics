@@ -46,7 +46,7 @@ from digital_metrics import Evaluation, APMethod
 # По умолчанию: формула Ultralytics 8.4.219 и новее
 ev = Evaluation(preds_df, split_df, ap_method="ultralytics")
 
-# Формула Ultralytics до 8.4.219
+# Интерполяция по 101 точке
 ev = Evaluation(preds_df, split_df, ap_method="interp")
 
 # Непрерывное интегрирование (VOC 2010+)
@@ -57,12 +57,11 @@ ev = Evaluation(preds_df, split_df, ap_method="continuous")
   recall. Для каждой точки берётся первое предсказание, на котором этот recall
   достигнут. Точки выше максимального recall дают ноль. Совпадает с Ultralytics
   8.4.219 и новее.
-- **`"interp"`** — формула Ultralytics до 8.4.219. Интегрирует через `np.trapezoid` по 101 равномерной точке recall.
+- **`"interp"`** — интерполяция по 101 точке, близкая к формуле Ultralytics до 8.4.219,
+  но не совпадающая с ней. Интегрирует через `np.trapezoid` по 101 равномерной точке recall.
 - **`"continuous"`** — интегрирование по площади прямоугольников (VOC 2010+).
   Добавляет опорные точки `(0, 0)` и `(1, 0)`, строит огибающую precision справа
   налево, суммирует площади прямоугольников в точках изменения recall.
-
-На фикстуре датасета `interp` и `continuous` расходятся не более чем на 0.001 по среднему mAP50.
 
 ---
 

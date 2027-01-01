@@ -59,7 +59,7 @@ ev(split="val")   # предсказывает из best.pt, затем оцен
 - `preprocess_preds_nms_iou_threshold` — межклассовое подавление по IoU: при
   `IoU >= threshold` для рамок разных классов удаляется рамка с меньшей
   уверенностью. `None` отключает.
-- `ap_method` — метод интегрирования AP: `"interp"` (по умолчанию) или
+- `ap_method` — метод интегрирования AP: `"ultralytics"` (по умолчанию), `"interp"` или
   `"continuous"`.
 - `confidence_optimization` — `"per_class"` (по умолчанию) подбирает порог для
   каждого класса; `"global"` выбирает единый порог в стиле YOLO, общий для всех

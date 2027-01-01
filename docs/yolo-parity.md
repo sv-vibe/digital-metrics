@@ -4,11 +4,12 @@
 
 With its defaults, `matching_strategy="ultralytics"` and `ap_method="ultralytics"`,
 native `Evaluation` gives the AP50, AP75 and AP50-95 of Ultralytics 8.4.219 and
-later for the same boxes, without installing it. Exceptions are an IoU within
+later for the same boxes in pixel coordinates, without installing it. Exceptions are an IoU within
 float32 rounding of a threshold and boxes of one image listed out of confidence
 order: Ultralytics takes them in the given order, native scoring sorts them.
 `model.val()` can still differ because it runs its own inference, NMS and limit on
-boxes per image. Native precision, recall and F1 use a different operating point:
+boxes per image, and visits images in another order, which decides the rank of
+equal confidences. Native precision, recall and F1 use a different operating point:
 see [Metrics definitions](metrics-definitions.md).
 
 `greedy`, `iou_prior` and `hungarian`, and the `interp` and `continuous` AP methods,

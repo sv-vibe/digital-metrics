@@ -20,4 +20,4 @@ ev = Evaluation(preds_df, split_df, ap_method="interp")
 ev = Evaluation(preds_df, split_df, ap_method="continuous")
 ```
 
-Noklusējuma metode `ultralytics` ņem precizitātes apliecēju pirmajā prognozē, kas sasniedz katru no 101 pilnīguma punkta, un aprēķina vidējo. Tā atbilst Ultralytics 8.4.219 un jaunākām versijām. Metode `interp` atbilst vecākām versijām, bet `continuous` aprēķina laukumu zem pakāpju līknes.
+Noklusējuma metode `ultralytics` ņem precizitātes apliecēju pirmajā prognozē, kas sasniedz katru no 101 pilnīguma punkta, un aprēķina vidējo. Tā atbilst Ultralytics 8.4.219 un jaunākām versijām. Metode `interp` interpolē 101 punktā un ir tuva Ultralytics versijām pirms 8.4.219, bet nesakrīt ar tām, bet `continuous` aprēķina laukumu zem pakāpju līknes.

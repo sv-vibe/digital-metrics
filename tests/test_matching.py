@@ -78,7 +78,7 @@ def test_hungarian_tp_ge_greedy(tiny_dataset: tuple[pd.DataFrame, pd.DataFrame])
     assert total_tp_hungarian >= total_tp_greedy
 
 
-@pytest.mark.parametrize("strategy", ["greedy", "hungarian", "iou_prior"])
+@pytest.mark.parametrize("strategy", ["ultralytics", "greedy", "hungarian", "iou_prior"])
 def test_wrong_class_prediction_does_not_consume_gt(strategy: str) -> None:
     """A class-mismatch FP must not consume a GT or block a correct TP."""
     gt_df = pd.DataFrame(
@@ -115,7 +115,7 @@ def test_wrong_class_prediction_does_not_consume_gt(strategy: str) -> None:
     assert _count(matches, "class_a", "FN") == 0
 
 
-@pytest.mark.parametrize("strategy", ["greedy", "hungarian", "iou_prior"])
+@pytest.mark.parametrize("strategy", ["ultralytics", "greedy", "hungarian", "iou_prior"])
 def test_wrong_class_prediction_emits_fp_and_fn(strategy: str) -> None:
     gt_df = pd.DataFrame(
         [("img", "cat", 0, 0, 10, 10)],
@@ -172,7 +172,7 @@ def test_nan_gt_row_does_not_misattribute_match() -> None:
         match_boxes(gt_df, preds_df, iou_threshold=0.5, strategy="greedy")
 
 
-@pytest.mark.parametrize("strategy", ["greedy", "iou_prior", "hungarian"])
+@pytest.mark.parametrize("strategy", ["ultralytics", "greedy", "iou_prior", "hungarian"])
 def test_empty_image_predictions_are_fp(strategy: str) -> None:
     """Empty images (None label, NaN coords placeholder) must process cleanly.
 
@@ -284,3 +284,13 @@ def test_greedy_picks_highest_confidence(
     tp_matches = [m for m in matches.get("cls", []) if m.type == "TP"]
     assert len(tp_matches) == 1
     assert tp_matches[0].confidence == pytest.approx(0.9)
+
+
+def test_ultralytics_matches_the_confident_box_listed_last() -> None:
+    gt_df = pd.DataFrame([("img", "cat", 0, 0, 100, 100)], columns=_GT_COLS)
+    preds_df = pd.DataFrame(
+        [("img", "cat", 0, 0, 85, 100, 0.005), ("img", "cat", 0, 0, 80, 100, 0.94)],  # IoU 0.85 and 0.80
+        columns=_PRED_COLS,
+    )
+    records = match_boxes(gt_df, preds_df, 0.5, strategy="ultralytics")["cat"]
+    assert {record.pred_index: record.type for record in records} == {0: "FP", 1: "TP"}

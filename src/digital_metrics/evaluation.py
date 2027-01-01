@@ -100,7 +100,7 @@ class Evaluation:
                 cross-class NMS.
             ap_method: AP integration method for mAP computation — ``"ultralytics"``
                 (default, 101 recall points as in Ultralytics since 8.4.219),
-                ``"interp"`` (101-point trapezoid, Ultralytics before 8.4.219)
+                ``"interp"`` (101-point trapezoid)
                 or ``"continuous"`` (VOC 2010+ rectangle-area).
             confidence_optimization: How to choose confidence thresholds when
                 ``find_best_confs`` is enabled or a ``calibration_split`` is

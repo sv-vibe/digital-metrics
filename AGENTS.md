@@ -50,6 +50,8 @@ prek run --stage pre-push --all-files    # the gate, read-only: every check and 
 - Coverage: `uv run --locked --no-sync pytest --cov=src/digital_metrics tests/`.
 - Backend tests (`test_ultralytics_metrics.py`, `test_torchmetrics_metrics.py`) skip unless the
   extra is installed. Run them after `uv sync --extra <name>` when touching `backends/`.
+  `test_ultralytics_native_parity.py` also needs Ultralytics 8.4.219 or later; run it when touching
+  `matching/` or `scoring/ap.py`.
 - CI cuts releases and uploads them to PyPI; it runs no tests. The push hook is the gate.
 
 ## Architecture boundaries and hard constraints

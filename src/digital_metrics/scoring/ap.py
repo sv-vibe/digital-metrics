@@ -81,8 +81,8 @@ def compute_ap(
     that reaches each of 101 recall points, zero past the maximum recall. Equals
     ``ultralytics.utils.metrics.compute_ap`` since Ultralytics 8.4.219.
 
-    ``"interp"`` — 101-point interpolated trapezoid, byte-equivalent to
-    ``ultralytics.utils.metrics.compute_ap`` before Ultralytics 8.4.219.
+    ``"interp"`` — 101-point interpolated trapezoid. Close to Ultralytics
+    before 8.4.219, but not equal: the end sentinel differs.
     Uses Ultralytics-compatible sentinels (``mpre[0] = 1.0``,
     ``mrec[-1] = recall[-1] + 1e-4``) and integrates with ``np.trapezoid``
     over 101 equally-spaced recall points.  Returns 0.0 when no predictions
@@ -192,8 +192,8 @@ def _compute_map_with_observations(
         split_image_names: Complete list of image names in the split, including
             empty images.  When provided, predictions on empty images are
             counted as FPs.  When None, falls back to images in gt_df.
-        method: AP integration method — ``"continuous"`` (default, VOC 2010+)
-            ``"interp"`` (101-point trapezoid, Ultralytics before 8.4.219)
+        method: AP integration method — ``"continuous"`` (default, VOC 2010+),
+            ``"interp"`` (101-point trapezoid)
             or ``"ultralytics"`` (Ultralytics since 8.4.219).
         strategy: Box-matching strategy for the inner mAP loop —
             ``"greedy"`` (default, confidence-sorted), ``"ultralytics"``
@@ -250,8 +250,9 @@ def _map_validated(
             continue
 
         if strategy == "ultralytics":
-            # Ultralytics ranks stably over images in name order.
-            pred_c = pred_c.sort_values("image_name", kind="stable")
+            # Ultralytics keeps the image order it is given for equal scores.
+            # Names as text match the order used by the Ultralytics backend.
+            pred_c = pred_c.sort_values("image_name", key=lambda names: names.astype(str), kind="stable")
             pred_c = pred_c.sort_values("confidence", ascending=False, kind="stable")
         else:
             pred_c = pred_c.sort_values("confidence", ascending=False)
