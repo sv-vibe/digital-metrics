@@ -3,6 +3,35 @@
 Generated from Conventional Commits. Curated notes through 0.5.3 are preserved
 in `docs/changelog-history.md`.
 
+## v0.15.0 (2027-01-02)
+
+### Bug Fixes
+
+- **scoring**: cover Ultralytics matching in tests and correct the AP documentation
+
+  Rank image names as text, so a categorical column gives the same order of equal confidences. Describe interp as close to, not equal to, the older Ultralytics formula, and correct the class rule of greedy matching.
+
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+  ---------
+
+  Co-authored-by: BigLitovsky <371106353+BigLitovsky@users.noreply.github.com>
+
+  Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com> (`aff10c6`)
+
+
+### Features
+
+- **scoring**: match and score like Ultralytics by default (#75) (`aff10c6`)
+
+- **scoring**: add an Ultralytics strategy and AP method and make them the defaults
+
+  The default iou_prior assignment was documented as the Ultralytics one, but it ignores confidence: a box with confidence 0.005 takes the object from a box with confidence 0.94 when its IoU is slightly higher. AP, precision and recall drop, most of all for models that return many weak duplicates.
+
+  matching_strategy="ultralytics" gives the object to the most confident matching prediction and ranks equal confidences in Ultralytics order. ap_method="ultralytics" uses the AP formula of Ultralytics 8.4.219 and later. Together they give the same AP50, AP75 and AP50-95 as Ultralytics for the same boxes. Evaluation and ScoringConfig now default to both, so default scores change. The existing strategies and AP methods keep their results.
+
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> (`aff10c6`)
+
 ## v0.14.1 (2026-12-25)
 
 ### Chores
