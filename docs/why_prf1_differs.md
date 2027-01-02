@@ -4,8 +4,8 @@
 
 AP is backend-specific. Native assignment, Ultralytics validator assignment,
 and COCO confidence-ordered assignment can produce different TP sequences.
-Ultralytics uses 101-point integration; COCO averages a precision envelope over
-101 recall thresholds and caps detections at 100 per image and class. The native
+Ultralytics since 8.4.219 and COCO both average a precision envelope over 101
+recall thresholds, but COCO caps detections at 100 per image and class. The native
 assignment and AP integration are configurable. Identical boxes therefore do
 not guarantee identical AP, even when confidence thresholds agree.
 

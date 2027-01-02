@@ -26,7 +26,9 @@ from ..validation import (
 
 _IOU_THRESHOLDS = [round(x, 2) for x in np.arange(0.50, 0.96, 0.05)]
 
-APMethod = Literal["interp", "continuous"]
+APMethod = Literal["ultralytics", "interp", "continuous"]
+
+_RECALL_POINTS: npt.NDArray[np.float64] = np.linspace(0, 1, 101)
 
 
 @dataclass(frozen=True)
@@ -69,20 +71,27 @@ def compute_ap(
 ) -> float:
     """Compute average precision from a precision-recall curve.
 
-    Two methods are available:
+    Three methods are available:
 
     ``"continuous"`` (default) — VOC 2010+ rectangle-area integration.
     Prepends (0, 0) and appends (1, 0) sentinels, computes the right-to-left
     precision envelope, then sums rectangle areas at recall change points.
 
-    ``"interp"`` — 101-point COCO interpolation, byte-equivalent to
-    ``ultralytics.utils.metrics.compute_ap`` with ``method="interp"``.
+    ``"ultralytics"`` — mean of the precision envelope at the first detection
+    that reaches each of 101 recall points, zero past the maximum recall. Equals
+    ``ultralytics.utils.metrics.compute_ap`` since Ultralytics 8.4.219.
+
+    ``"interp"`` — 101-point interpolated trapezoid. Close to Ultralytics
+    before 8.4.219, but not equal: the end sentinel differs.
     Uses Ultralytics-compatible sentinels (``mpre[0] = 1.0``,
     ``mrec[-1] = recall[-1] + 1e-4``) and integrates with ``np.trapezoid``
     over 101 equally-spaced recall points.  Returns 0.0 when no predictions
     were made (empty recall array).
     """
     validate_ap_method(method)
+    if method == "ultralytics":
+        envelope = np.append(np.maximum.accumulate(precision[::-1])[::-1], 0.0)
+        return float(envelope[np.searchsorted(recall, _RECALL_POINTS)].mean())
     if method == "interp":
         if len(recall) == 0:
             return 0.0
@@ -183,11 +192,13 @@ def _compute_map_with_observations(
         split_image_names: Complete list of image names in the split, including
             empty images.  When provided, predictions on empty images are
             counted as FPs.  When None, falls back to images in gt_df.
-        method: AP integration method — ``"continuous"`` (default, VOC 2010+)
-            or ``"interp"`` (101-point COCO, Ultralytics-compatible).
+        method: AP integration method — ``"continuous"`` (default, VOC 2010+),
+            ``"interp"`` (101-point trapezoid)
+            or ``"ultralytics"`` (Ultralytics since 8.4.219).
         strategy: Box-matching strategy for the inner mAP loop —
-            ``"greedy"`` (default, confidence-sorted, YOLO-style),
-            ``"iou_prior"`` (IoU-sorted, Ultralytics non-scipy style), or
+            ``"greedy"`` (default, confidence-sorted), ``"ultralytics"``
+            (the same pairs, with equal confidences ranked by image name and
+            then row order), ``"iou_prior"`` (IoU-sorted), or
             ``"hungarian"`` (globally optimal per-image assignment via
             ``scipy.optimize.linear_sum_assignment``).
     """
@@ -238,13 +249,22 @@ def _map_validated(
             # No GT for this class → AP stays NaN at every threshold (pre-filled).
             continue
 
-        pred_c = pred_c.sort_values("confidence", ascending=False)
+        if strategy == "ultralytics":
+            # Ultralytics keeps the image order it is given for equal scores.
+            # Names as text match the order used by the Ultralytics backend.
+            pred_c = pred_c.sort_values("image_name", key=lambda names: names.astype(str), kind="stable")
+            pred_c = pred_c.sort_values("confidence", ascending=False, kind="stable")
+        else:
+            pred_c = pred_c.sort_values("confidence", ascending=False)
         pred_boxes = pred_c[[x1, y1, x2, y2]].values.astype(np.float32)
         pred_img_ids = pred_c["image_name"].to_numpy()
 
         # Compute each image's IoU matrix once, then reuse it across all thresholds.
         image_matches = _precompute_image_matches(pred_boxes, pred_img_ids, gt_by_img)
         for thr, tp, fp in _threshold_assignments(image_matches, len(pred_boxes), strategy):
+            if method == "ultralytics":
+                # A float32 recall of 0.9 falls short of the 0.9 recall point.
+                tp, fp = tp.astype(np.float64), fp.astype(np.float64)
             tp_cum = np.cumsum(tp)
             fp_cum = np.cumsum(fp)
             rec = tp_cum / max(npos, 1)

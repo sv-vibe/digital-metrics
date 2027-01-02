@@ -50,6 +50,8 @@ prek run --stage pre-push --all-files    # the gate, read-only: every check and 
 - Coverage: `uv run --locked --no-sync pytest --cov=src/digital_metrics tests/`.
 - Backend tests (`test_ultralytics_metrics.py`, `test_torchmetrics_metrics.py`) skip unless the
   extra is installed. Run them after `uv sync --extra <name>` when touching `backends/`.
+  `test_ultralytics_native_parity.py` also needs Ultralytics 8.4.219 or later; run it when touching
+  `matching/` or `scoring/ap.py`.
 - CI cuts releases and uploads them to PyPI; it runs no tests. The push hook is the gate.
 
 ## Architecture boundaries and hard constraints
@@ -75,7 +77,7 @@ prek run --stage pre-push --all-files    # the gate, read-only: every check and 
   (P/R/F1/CM); `compute_map` always receives `_raw_preds_df` (Ultralytics two-path design).
 - Classes absent from the evaluated split get `float("nan")` for `ap50`, `ap75`, `ap50_95`, never
   `0.0`, so `nanmean` excludes them.
-- Defaults: `Evaluation` uses `matching_strategy="iou_prior"`, `ap_method="interp"`; `match_boxes`
+- Defaults: `Evaluation` uses `matching_strategy="ultralytics"`, `ap_method="ultralytics"`; `match_boxes`
   and `compute_map` default to `"greedy"`, and `compute_map` to `"continuous"`. Do not unify them.
 - Native P/R/F1 and CM come from one `match_boxes` pass at a single IoU threshold. They are
   intentionally custom: do not try to make them numerically match YOLO console output.

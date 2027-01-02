@@ -38,7 +38,7 @@ src/digital_metrics/
   summaries.py     summarize_matches, pr_trace, normalize_confusion, mean_available_ap,
                    summarize_comparison
   engines/         base.py (ScoringEngine, ScoringInputs, EvaluationResult), native.py, backend.py
-  matching/        iou.py, assignment.py (greedy/iou_prior/hungarian kernels), matching.py (match_boxes)
+  matching/        iou.py, assignment.py (greedy/iou_prior/hungarian kernels; `ultralytics` uses the greedy one), matching.py (match_boxes)
   scoring/         ap.py, confidence.py (best-threshold search), kappa.py (pixel masks), confusion.py
   preprocess/      nms.py (filter_by_confidence, apply_nms), preprocessor.py
   reporting/       dashboard.py (Excel, CI plots, render_evaluation)
@@ -87,14 +87,20 @@ Each public call checks its current inputs because callers can change DataFrames
 
 - **mAP** sorts predictions by confidence per class and reuses each image's IoU matrix across ten
   thresholds. IoU-prior assigns once at 0.50 and filters the matched IoUs at higher thresholds.
-  Greedy and Hungarian assign separately at each threshold. Cumulative TP/FP form the P-R curve.
+  Ultralytics, greedy and Hungarian assign separately at each threshold. Cumulative TP/FP form the P-R curve.
   AP is NaN for classes with no GT in the evaluated split, so class averages use `nanmean`.
-- **AP `interp`** (Evaluation default): 101-point COCO interpolation with Ultralytics sentinels
+- **AP `ultralytics`** (Evaluation default): mean of the right-to-left precision envelope at the first
+  detection that reaches each of 101 recall points, zero past the maximum recall. Computed in float64.
+  Equals Ultralytics since 8.4.219.
+- **AP `interp`**: 101-point interpolated trapezoid, close to Ultralytics before 8.4.219, with sentinels
   (`mpre[0]=1.0`, `mrec[-1]=recall[-1]+1e-4`), `scipy.integrate.trapezoid`; 0.0 on empty recall.
 - **AP `continuous`**: VOC 2010+ rectangle area with `(0,0)`/`(1,0)` sentinels and a right-to-left
   precision envelope.
-- **Greedy**: predictions by confidence; each takes the highest-IoU unmatched GT; same label -> TP,
-  else FP with the GT label; below threshold -> FP `background`.
+- **Ultralytics** (Evaluation default): the greedy pairs. AP ranks equal confidences by image name, then
+  row order, which is the order the Ultralytics backend uses.
+- **Greedy**: predictions by confidence; each takes the highest-IoU unmatched GT of its class with
+  IoU >= threshold -> TP. Otherwise FP, labelled with the closest other-class GT that reaches the
+  threshold, else `background`; that GT stays available.
 - **IoU-prior**: all same-label pairs with IoU >= threshold sorted by IoU, assigned greedily;
   confidence plays no role. In `compute_map` results keep confidence-sorted order.
 - **Hungarian**: `scipy.optimize.linear_sum_assignment` on negative IoU, O(N^3) per image.

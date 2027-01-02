@@ -72,7 +72,7 @@ Full docs live in [docs/](docs/README.md).
 
 - [Getting started](docs/getting-started.md) — install, input schema, validation, quick start
 - [Confidence calibration](docs/calibration.md) — val-calibrated thresholds, per-class vs. global
-- [Box matching strategies](docs/matching.md) — `iou_prior` / `greedy` / `hungarian`
+- [Box matching strategies](docs/matching.md) — `ultralytics` / `greedy` / `iou_prior` / `hungarian`
 - [Predictions preprocessing](docs/preprocessing.md) — confidence filter + custom NMS
 - [Transliterated model labels](docs/transliteration.md) — restore GT labels from a transliterated vocabulary
 - [Reproducing YOLO metrics](docs/yolo-parity.md) — settings that track Ultralytics

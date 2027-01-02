@@ -54,8 +54,8 @@ def run_evaluation(gt_df: pd.DataFrame) -> Evaluation:
         preds_df=pd.read_csv(PREDS_PATH, index_col=0),
         split_df=gt_df,
         iou_threshold=IOU,
-        matching_strategy="iou_prior",
-        ap_method="interp",
+        matching_strategy="ultralytics",
+        ap_method="ultralytics",
         confidence_optimization="per_class",  # library default: one F1-optimal thr per class
     )
     ev(split=SPLIT, find_best_confs=True)
@@ -164,7 +164,7 @@ def plot_pr_curve(ev: Evaluation, test_gt: pd.DataFrame, test_preds: pd.DataFram
         test_gt,
         test_preds,
         IOU,
-        strategy="iou_prior",
+        strategy="ultralytics",
         split_image_names=test_gt["image_name"].unique().tolist(),
     )
     # The dominant P/R/F1 lever is operating-point *selection*: per-class max-F1

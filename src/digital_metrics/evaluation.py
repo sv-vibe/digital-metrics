@@ -54,11 +54,11 @@ class Evaluation:
         *,
         preprocess: bool = False,
         skip_cohen_kappa: bool = True,
-        matching_strategy: MatchingStrategy = "iou_prior",
+        matching_strategy: MatchingStrategy = "ultralytics",
         preprocess_preds_conf_threshold: float | None = None,
         preprocess_preds_nms_containment_threshold: float | None = None,
         preprocess_preds_nms_iou_threshold: float | None = None,
-        ap_method: APMethod = "interp",
+        ap_method: APMethod = "ultralytics",
         confidence_optimization: ConfidenceOptimization = "per_class",
         weights_path: str | None = None,
         backend: Backend | None = None,
@@ -80,8 +80,11 @@ class Evaluation:
             iou_threshold: IoU threshold for box matching. Defaults to 0.5.
             preprocess: Remove duplicate GT boxes if True. Defaults to False.
             skip_cohen_kappa: Skip cohen_kappa computation. Defaults to True.
-            matching_strategy: "iou_prior" (default, Ultralytics non-scipy
-                style), "greedy" (YOLO confidence-sorted), or "hungarian".
+            matching_strategy: "ultralytics" (default, the most confident
+                prediction gets the GT, as in Ultralytics validation), "greedy"
+                (the same pairs with the historical AP tie order), "iou_prior"
+                (the highest IoU gets the GT, ignoring confidence), or
+                "hungarian".
             preprocess_preds_conf_threshold: Drop predictions whose confidence
                 is strictly below this value before evaluation.  None disables
                 confidence filtering.
@@ -95,8 +98,9 @@ class Evaluation:
                 custom NMS.  The lower-confidence prediction is suppressed when
                 two different-class boxes have IoU >= threshold.  None disables
                 cross-class NMS.
-            ap_method: AP integration method for mAP computation — ``"interp"``
-                (default, 101-point COCO interpolation, Ultralytics-compatible)
+            ap_method: AP integration method for mAP computation — ``"ultralytics"``
+                (default, 101 recall points as in Ultralytics since 8.4.219),
+                ``"interp"`` (101-point trapezoid)
                 or ``"continuous"`` (VOC 2010+ rectangle-area).
             confidence_optimization: How to choose confidence thresholds when
                 ``find_best_confs`` is enabled or a ``calibration_split`` is

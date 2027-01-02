@@ -3,7 +3,7 @@
 Three "ways" to score the identical GT / prediction boxes on the test split:
 
 1. ``Evaluation`` — this library's own pipeline at the documented YOLO recipe
-   (``matching_strategy="iou_prior"``, ``ap_method="interp"``,
+   (``matching_strategy="ultralytics"``, ``ap_method="ultralytics"``,
    ``confidence_optimization="global"``, in-sample threshold on test).
 2. ``ultralytics`` — ``compute_detection_metrics(backend="ultralytics")``,
    Ultralytics' own ``ap_per_class``.
@@ -67,8 +67,8 @@ def compute_ours(preds_df: pd.DataFrame, gt_df: pd.DataFrame) -> dict[str, Score
         preds_df=preds_df,
         split_df=gt_df,
         iou_threshold=IOU_THRESHOLD,
-        matching_strategy="iou_prior",
-        ap_method="interp",
+        matching_strategy="ultralytics",
+        ap_method="ultralytics",
         confidence_optimization="global",
     )
     ev(split=SPLIT, find_best_confs=True)  # in-sample global max-mean-F1 threshold
@@ -131,7 +131,7 @@ def main() -> None:
 
     ways: dict[str, dict[str, Scores]] = {}
 
-    logger.info("[ours] Evaluation (iou_prior / interp / global conf)...")
+    logger.info("[ours] Evaluation (ultralytics / ultralytics / global conf)...")
     ways["ours"] = compute_ours(preds_df, gt_df)
 
     for backend in ("ultralytics", "torchmetrics"):

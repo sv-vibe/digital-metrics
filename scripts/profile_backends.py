@@ -3,7 +3,7 @@
 Three "ways" to score identical GT / prediction boxes on the test split:
 
 1. ``Evaluation`` — this library's own pipeline at the documented YOLO recipe
-   (``matching_strategy="iou_prior"``, ``ap_method="interp"``,
+   (``matching_strategy="ultralytics"``, ``ap_method="ultralytics"``,
    ``confidence_optimization="global"``, in-sample threshold on test).
 2. ``ultralytics`` — ``compute_detection_metrics(backend="ultralytics")``.
 3. ``torchmetrics`` — ``compute_detection_metrics(backend="torchmetrics")``.
@@ -52,8 +52,8 @@ def run_ours(preds_df: pd.DataFrame, gt_df: pd.DataFrame) -> None:
         preds_df=preds_df,
         split_df=gt_df,
         iou_threshold=IOU_THRESHOLD,
-        matching_strategy="iou_prior",
-        ap_method="interp",
+        matching_strategy="ultralytics",
+        ap_method="ultralytics",
         confidence_optimization="global",
     )
     ev(split=SPLIT, find_best_confs=True)
@@ -76,8 +76,8 @@ def run_calibrated(backend: Backend | None, preds_df: pd.DataFrame, gt_df: pd.Da
         split_df=gt_df,
         iou_threshold=IOU_THRESHOLD,
         backend=backend,
-        matching_strategy="iou_prior",
-        ap_method="interp",
+        matching_strategy="ultralytics",
+        ap_method="ultralytics",
         confidence_optimization="per_class",
     )
     ev(split=SPLIT, calibration_split=CAL_SPLIT)

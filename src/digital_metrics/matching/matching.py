@@ -21,7 +21,7 @@ from .assignment import (
 )
 from .iou import compute_iou_matrix
 
-MatchingStrategy = Literal["greedy", "hungarian", "iou_prior"]
+MatchingStrategy = Literal["ultralytics", "greedy", "hungarian", "iou_prior"]
 
 
 def _resolve_matching_scope(
@@ -56,9 +56,10 @@ def match_boxes(
         gt_df: Ground-truth DataFrame with standard schema.
         preds_df: Predictions DataFrame with standard schema.
         iou_threshold: Minimum IoU required to consider a match valid.
-        strategy: "greedy" (confidence-sorted, YOLO-style), "iou_prior"
-            (IoU-sorted, label-aware) or "hungarian" (globally optimal
-            assignment via linear_sum_assignment).
+        strategy: "greedy" or "ultralytics" (confidence-sorted, as in
+            Ultralytics validation; the two differ only in AP tie order),
+            "iou_prior" (IoU-sorted, ignores confidence) or "hungarian"
+            (globally optimal assignment via linear_sum_assignment).
         split_image_names: Complete list of image names in the split,
             including empty images (no GT boxes).  Predictions on empty
             images are counted as FPs.  When None, only images present
@@ -110,8 +111,8 @@ def _match_validated(
         g = gt_rows.get(image_name, empty)
         p = pred_rows.get(image_name, empty)
 
-        if strategy == "greedy" and p.size > 1:
-            # Greedy consumes the highest-IoU GT in confidence order, so order
+        if strategy in ("greedy", "ultralytics") and p.size > 1:
+            # Both consume the highest-IoU GT in confidence order, so order
             # rows by confidence descending; stable keeps ties in row order.
             p = p[np.argsort(-pred_conf[p], kind="stable")]
 

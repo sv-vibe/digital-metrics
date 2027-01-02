@@ -26,7 +26,7 @@ def assign_greedy(
     iou_threshold: float,
     valid_mask: npt.NDArray[np.bool_] | None = None,
 ) -> MatchedPairs:
-    """Greedy, prediction-order assignment.
+    """Greedy, prediction-order assignment, as in Ultralytics validation.
 
     Walks predictions in row order (caller sorts by confidence descending).
     Each prediction claims its highest-IoU ground truth that is still free,
@@ -58,12 +58,14 @@ def assign_iou_prior(
     iou_threshold: float,
     valid_mask: npt.NDArray[np.bool_] | None = None,
 ) -> MatchedPairs:
-    """IoU-prior assignment (Ultralytics non-scipy style).
+    """IoU-prior assignment.
 
     Considers every pred-GT pair whose IoU is at least ``iou_threshold`` and
     — when ``valid_mask`` is given — is flagged valid (e.g. labels match).
     Pairs are assigned in descending-IoU order, each prediction and each GT
-    used at most once.  Confidence plays no role in the ordering.
+    used at most once.  Confidence plays no role in the ordering, so a barely
+    confident prediction can take a GT from a confident one. Ultralytics
+    validation does the opposite: see :func:`assign_greedy`.
 
     A stable sort is used so that ties in IoU resolve deterministically in
     favour of the lower (prediction, GT) index pair.

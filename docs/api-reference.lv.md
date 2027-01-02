@@ -11,11 +11,11 @@ Evaluation(
     iou_threshold: float = 0.5,
     preprocess: bool = False,       # deduplicate near-identical GT boxes
     skip_cohen_kappa: bool = True,  # kappa is expensive; enable only when needed
-    matching_strategy: MatchingStrategy = "iou_prior",  # "iou_prior" | "greedy" | "hungarian"
+    matching_strategy: MatchingStrategy = "ultralytics",  # "ultralytics" | "greedy" | "iou_prior" | "hungarian"
     preprocess_preds_conf_threshold: float | None = None,
     preprocess_preds_nms_containment_threshold: float | None = None,
     preprocess_preds_nms_iou_threshold: float | None = None,
-    ap_method: APMethod = "interp",                              # "interp" | "continuous"
+    ap_method: APMethod = "ultralytics",                 # "ultralytics" | "interp" | "continuous"
     confidence_optimization: ConfidenceOptimization = "per_class",  # "per_class" | "global"
     weights_path: str | None = None,   # YOLO weights to auto-predict from when preds_df is None
     backend: Backend | None = None,    # None = native; "ultralytics" | "torchmetrics"

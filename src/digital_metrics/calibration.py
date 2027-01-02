@@ -41,8 +41,8 @@ class ConfidenceCalibrator:
         Args:
             classes: Class vocabulary to optimise thresholds over.
             iou_threshold: IoU threshold for box matching during calibration.
-            matching_strategy: Box-matching strategy ("iou_prior", "greedy",
-                "hungarian").
+            matching_strategy: Box-matching strategy ("ultralytics", "greedy",
+                "iou_prior", "hungarian").
             confidence_optimization: ``"per_class"`` (independent threshold per
                 class) or ``"global"`` (single YOLO-style threshold shared by all
                 classes).

@@ -37,7 +37,7 @@ def main() -> None:
         iou_threshold=0.3,
         skip_cohen_kappa=True,
         # Pinned to the documented baseline config (greedy / continuous AP);
-        # the library defaults are now YOLO-like (iou_prior / interp).
+        # the library defaults are now Ultralytics-like (ultralytics / ultralytics).
         matching_strategy="greedy",
         ap_method="continuous",
         preprocess_preds_conf_threshold=0.1,

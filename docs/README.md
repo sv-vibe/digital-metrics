@@ -10,7 +10,7 @@ Full documentation for [`digital-metrics`](../README.md).
 |---|---|
 | [Getting started](getting-started.md) | Installation and extras, input DataFrame schema, validation rules, quick start |
 | [Confidence calibration](calibration.md) | Val-calibrated thresholds, per-class vs. global confidence optimization |
-| [Box matching strategies](matching.md) | `iou_prior` / `greedy` / `hungarian` and when to use each |
+| [Box matching strategies](matching.md) | `ultralytics` / `greedy` / `iou_prior` / `hungarian` and when to use each |
 | [Predictions preprocessing](preprocessing.md) | Confidence filtering and custom NMS before scoring |
 | [Transliterated model labels](transliteration.md) | Restoring Cyrillic GT labels from a transliterated model vocabulary |
 | [Reproducing YOLO metrics](yolo-parity.md) | Backend-specific matching, AP and retained-count contracts |

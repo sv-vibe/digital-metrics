@@ -11,11 +11,11 @@ Evaluation(
     iou_threshold: float = 0.5,
     preprocess: bool = False,        # удалять почти идентичные дубликаты эталонных рамок
     skip_cohen_kappa: bool = True,   # каппа дорогая; включайте только при необходимости
-    matching_strategy: MatchingStrategy = "iou_prior",  # "iou_prior" | "greedy" | "hungarian"
+    matching_strategy: MatchingStrategy = "ultralytics",  # "ultralytics" | "greedy" | "iou_prior" | "hungarian"
     preprocess_preds_conf_threshold: float | None = None,
     preprocess_preds_nms_containment_threshold: float | None = None,
     preprocess_preds_nms_iou_threshold: float | None = None,
-    ap_method: APMethod = "interp",                              # "interp" | "continuous"
+    ap_method: APMethod = "ultralytics",                 # "ultralytics" | "interp" | "continuous"
     confidence_optimization: ConfidenceOptimization = "per_class",  # "per_class" | "global"
     weights_path: str | None = None,   # веса YOLO для авто-предсказания, когда preds_df=None
     backend: Backend | None = None,    # None = нативный путь; "ultralytics" | "torchmetrics"
@@ -25,8 +25,8 @@ Evaluation(
 )
 ```
 
-Значения по умолчанию выбраны в стиле YOLO (`matching_strategy="iou_prior"`,
-`ap_method="interp"`).
+Со значениями по умолчанию (`matching_strategy="ultralytics"`, `ap_method="ultralytics"`)
+AP совпадает с Ultralytics 8.4.219 и новее для тех же рамок.
 
 `preds_df` / `split_df` принимают как DataFrame, так и путь к CSV-файлу. Передайте
 `preds_df=None` вместе с `weights_path`, чтобы прогнать **весь конвейер от весов**:
@@ -59,7 +59,7 @@ ev(split="val")   # предсказывает из best.pt, затем оцен
 - `preprocess_preds_nms_iou_threshold` — межклассовое подавление по IoU: при
   `IoU >= threshold` для рамок разных классов удаляется рамка с меньшей
   уверенностью. `None` отключает.
-- `ap_method` — метод интегрирования AP: `"interp"` (по умолчанию) или
+- `ap_method` — метод интегрирования AP: `"ultralytics"` (по умолчанию), `"interp"` или
   `"continuous"`.
 - `confidence_optimization` — `"per_class"` (по умолчанию) подбирает порог для
   каждого класса; `"global"` выбирает единый порог в стиле YOLO, общий для всех
